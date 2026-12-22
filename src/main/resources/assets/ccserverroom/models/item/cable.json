@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ccserverroom:item/cable",
+    "layer1": "ccserverroom:item/cable_plug"
+  }
+}

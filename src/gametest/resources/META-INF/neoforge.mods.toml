@@ -1,0 +1,7 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+[[mods]]
+modId = "ccserverroomtest"
+version = "1"
+displayName = "CC: Server Room tests"

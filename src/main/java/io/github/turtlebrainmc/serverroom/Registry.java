@@ -1,0 +1,81 @@
+package io.github.turtlebrainmc.serverroom;
+
+import io.github.turtlebrainmc.serverroom.block.CableBlock;
+import io.github.turtlebrainmc.serverroom.block.RouterBlock;
+import io.github.turtlebrainmc.serverroom.block.RouterBlockEntity;
+import io.github.turtlebrainmc.serverroom.block.SwitchBlock;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+public final class Registry {
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ServerRoom.ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ServerRoom.ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+        DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, ServerRoom.ID);
+    private static final DeferredRegister<CreativeModeTab> TABS =
+        DeferredRegister.create(BuiltInRegistries.CREATIVE_MODE_TAB, ServerRoom.ID);
+
+    /** Blocks that cables plug into: computers and turtles. */
+    public static final TagKey<Block> NETWORK_DEVICES = BlockTags.create(id("network_devices"));
+
+    public static final DeferredBlock<RouterBlock> ROUTER = BLOCKS.registerBlock("router", RouterBlock::new, gear());
+    public static final DeferredBlock<SwitchBlock> SWITCH = BLOCKS.registerBlock("switch", SwitchBlock::new, gear());
+    public static final Map<DyeColor, DeferredBlock<CableBlock>> CABLES = new EnumMap<>(DyeColor.class);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RouterBlockEntity>> ROUTER_ENTITY =
+        BLOCK_ENTITIES.register("router", () ->
+            BlockEntityType.Builder.of(RouterBlockEntity::new, ROUTER.get()).build(null));
+
+    static {
+        ITEMS.registerSimpleBlockItem(ROUTER);
+        ITEMS.registerSimpleBlockItem(SWITCH);
+        for (var color : DyeColor.values()) {
+            var cable = BLOCKS.registerBlock(color.getName() + "_ethernet_cable", p -> new CableBlock(color, p),
+                BlockBehaviour.Properties.of().mapColor(color).strength(0.2f).sound(SoundType.WOOL).noOcclusion());
+            CABLES.put(color, cable);
+            ITEMS.registerSimpleBlockItem(cable);
+        }
+        TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.ccserverroom"))
+            .icon(() -> ROUTER.toStack())
+            .displayItems((params, out) -> {
+                out.accept(ROUTER);
+                out.accept(SWITCH);
+                CABLES.values().forEach(out::accept);
+            }).build());
+    }
+
+    private Registry() {}
+
+    private static BlockBehaviour.Properties gear() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.METAL);
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(ServerRoom.ID, path);
+    }
+
+    static void register(IEventBus bus) {
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        BLOCK_ENTITIES.register(bus);
+        TABS.register(bus);
+    }
+}

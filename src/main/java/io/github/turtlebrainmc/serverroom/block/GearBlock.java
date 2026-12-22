@@ -1,0 +1,67 @@
+package io.github.turtlebrainmc.serverroom.block;
+
+import io.github.turtlebrainmc.serverroom.net.NetworkManager;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+/** Shared parts of the router and switch: a front face, status lights and right-click for status. */
+public abstract class GearBlock extends HorizontalDirectionalBlock implements NetworkBlock {
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    private static final int LIGHT_CHECK_TICKS = 20;
+
+    protected GearBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.NORTH).setValue(LIT, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, LIT);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (old.is(this)) return;
+        NetworkManager.changed(level);
+        level.scheduleTick(pos, this, 1);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        super.onRemove(state, level, pos, next, moved);
+        if (!next.is(this)) NetworkManager.changed(level);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        var online = NetworkManager.of(level).networkAt(pos).problem() == null;
+        if (state.getValue(LIT) != online) level.setBlock(pos, state.setValue(LIT, online), Block.UPDATE_CLIENTS);
+        level.scheduleTick(pos, this, LIGHT_CHECK_TICKS);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level instanceof ServerLevel server) {
+            NetworkManager.of(server).networkAt(pos).describe().forEach(player::sendSystemMessage);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+}

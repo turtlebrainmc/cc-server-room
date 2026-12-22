@@ -1,0 +1,36 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/turtlebrainmc/cc-server-room/issues"
+
+[[mods]]
+modId = "ccserverroom"
+version = "${version}"
+displayName = "CC: Server Room"
+authors = "Turtle Brain"
+credits = "Written with help from Claude"
+description = '''
+Real networking for ComputerCraft: routers, switches and Ethernet cable.
+An add-on for CC: Tweaked.
+'''
+
+[[dependencies.ccserverroom]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ccserverroom]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ccserverroom]]
+modId = "computercraft"
+type = "required"
+versionRange = "[1.113.1,)"
+ordering = "AFTER"
+side = "BOTH"

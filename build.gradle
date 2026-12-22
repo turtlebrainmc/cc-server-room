@@ -1,0 +1,61 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+group = 'io.github.turtlebrainmc'
+base { archivesName = 'cc-server-room-1.21.1' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven {
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup 'cc.tweaked' }
+    }
+}
+
+sourceSets { gametest { compileClasspath += main.output; runtimeClasspath += main.output } }
+
+neoForge {
+    version = neo_version
+    addModdingDependenciesTo(sourceSets.gametest)
+    // The test mod and photo mode are never part of the released file.
+    mods {
+        ccserverroom { sourceSet sourceSets.main }
+        ccserverroomtest { sourceSet sourceSets.gametest }
+    }
+    runs {
+        client { client(); loadedMods = [mods.ccserverroom] }
+        server { server(); programArgument '--nogui'; loadedMods = [mods.ccserverroom] }
+        photo {
+            client()
+            sourceSet = sourceSets.gametest
+            gameDirectory = file('runs/photo')
+            systemProperty 'serverroom.photo', 'true'
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'ccserverroom'
+        }
+    }
+}
+
+dependencies {
+    compileOnly "cc.tweaked:cc-tweaked-1.21.1-core-api:$cc_version"
+    compileOnly "cc.tweaked:cc-tweaked-1.21.1-forge-api:$cc_version"
+    runtimeOnly "cc.tweaked:cc-tweaked-1.21.1-forge:$cc_version"
+}
+configurations {
+    gametestCompileOnly.extendsFrom compileOnly
+    gametestRuntimeOnly.extendsFrom runtimeOnly
+}
+
+processResources {
+    inputs.property 'version', version
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: version }
+}
+jar { from('LICENSE') }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

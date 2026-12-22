@@ -1,0 +1,20 @@
+{
+  "values": [
+    "ccserverroom:white_ethernet_cable",
+    "ccserverroom:orange_ethernet_cable",
+    "ccserverroom:magenta_ethernet_cable",
+    "ccserverroom:light_blue_ethernet_cable",
+    "ccserverroom:yellow_ethernet_cable",
+    "ccserverroom:lime_ethernet_cable",
+    "ccserverroom:pink_ethernet_cable",
+    "ccserverroom:gray_ethernet_cable",
+    "ccserverroom:light_gray_ethernet_cable",
+    "ccserverroom:cyan_ethernet_cable",
+    "ccserverroom:purple_ethernet_cable",
+    "ccserverroom:blue_ethernet_cable",
+    "ccserverroom:brown_ethernet_cable",
+    "ccserverroom:green_ethernet_cable",
+    "ccserverroom:red_ethernet_cable",
+    "ccserverroom:black_ethernet_cable"
+  ]
+}

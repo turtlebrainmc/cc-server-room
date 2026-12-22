@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "IGI",
+    "CPC",
+    "IGI"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "C": {
+      "tag": "ccserverroom:ethernet_cables"
+    },
+    "P": {
+      "tag": "computercraft:computer"
+    }
+  },
+  "result": {
+    "id": "ccserverroom:router",
+    "count": 1
+  }
+}
