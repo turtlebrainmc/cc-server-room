@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -75,13 +76,14 @@ public final class NetworkManager {
         var limit = Config.MAX_BLOCKS.get();
         var seen = new HashSet<BlockPos>();
         var queue = new ArrayDeque<BlockPos>();
+        var switches = new ArrayList<BlockPos>();
         seen.add(start.immutable());
         queue.add(start.immutable());
         while (!queue.isEmpty()) {
             var pos = queue.remove();
             var state = level.getBlockState(pos);
             cache.put(pos, network);
-            if (state.getBlock() instanceof SwitchBlock) network.switches++;
+            if (state.getBlock() instanceof SwitchBlock) switches.add(pos);
             if (level.getBlockEntity(pos) instanceof RouterBlockEntity router) network.routers.add(router);
             for (var side : Direction.values()) {
                 var next = pos.relative(side);
@@ -95,7 +97,51 @@ public final class NetworkManager {
                 queue.add(next);
             }
         }
+        for (var pos : switches) network.gear.put(pos, Config.SWITCH_PORTS.get());
+        for (var router : network.routers) network.gear.put(router.getBlockPos(), Config.ROUTER_PORTS.get());
+        findNearestGear(network);
         return network;
+    }
+
+    /** Spreads out from every switch and router at once, so each cable learns which one it is closest to. */
+    private void findNearestGear(Network network) {
+        var queue = new ArrayDeque<BlockPos>();
+        for (var pos : network.gear.keySet()) {
+            network.nearest.put(pos, new Network.Nearest(pos, 0));
+            queue.add(pos);
+        }
+        while (!queue.isEmpty()) {
+            var pos = queue.remove();
+            var here = network.nearest.get(pos);
+            for (var side : Direction.values()) {
+                var next = pos.relative(side);
+                if (network.nearest.containsKey(next) || cache.get(next) != network) continue;
+                if (!NetworkBlock.connects(level.getBlockState(pos), level.getBlockState(next))) continue;
+                network.nearest.put(next, new Network.Nearest(here.gear(), here.distance() + 1));
+                queue.add(next);
+            }
+        }
+    }
+
+    /** Takes a port on the closest switch or router, or on any other with room when that one is full. */
+    private static BlockPos takePort(Network network, NetApi api, Map<BlockPos, Integer> free) {
+        Network.Nearest best = null;
+        for (var side : Direction.values()) {
+            var found = network.nearest.get(api.position().relative(side));
+            if (found != null && (best == null || found.distance() < best.distance())) best = found;
+        }
+        if (best == null) return null;
+        var choice = free.getOrDefault(best.gear(), 0) > 0 ? best.gear() : null;
+        if (choice == null) {
+            for (var entry : free.entrySet()) {
+                if (entry.getValue() > 0) {
+                    choice = entry.getKey();
+                    break;
+                }
+            }
+        }
+        if (choice != null) free.merge(choice, -1, Integer::sum);
+        return choice;
     }
 
     /** The network a computer is plugged into. A working one wins when it touches several. */
@@ -121,7 +167,7 @@ public final class NetworkManager {
         // Oldest computer first, so names and ports stay the same after a reboot.
         found.sort(Comparator.comparingInt(NetApi::id));
 
-        var ports = network.ports();
+        var free = new LinkedHashMap<>(network.gear);
         var names = new HashSet<String>();
         var devices = new ArrayList<Network.Device>(found.size());
         for (var api : found) {
@@ -131,7 +177,7 @@ public final class NetworkManager {
                 name = name + "-" + api.id();
                 names.add(name.toLowerCase(Locale.ROOT));
             }
-            devices.add(new Network.Device(api, name, devices.size() < ports));
+            devices.add(new Network.Device(api, name, takePort(network, api, free)));
         }
         return devices;
     }

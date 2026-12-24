@@ -5,6 +5,7 @@
   "message.ccserverroom.offline": "Offline: %s",
   "message.ccserverroom.online": "Online: %s",
   "message.ccserverroom.ports": "Ports used: %s of %s",
+  "message.ccserverroom.ports_here": "Ports used on this one: %s of %s",
   "message.ccserverroom.no_port": " - %s (no free port, add a switch)",
   "block.ccserverroom.white_ethernet_cable": "White Ethernet Cable",
   "block.ccserverroom.orange_ethernet_cable": "Orange Ethernet Cable",

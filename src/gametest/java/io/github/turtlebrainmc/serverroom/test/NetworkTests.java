@@ -2,7 +2,9 @@ package io.github.turtlebrainmc.serverroom.test;
 
 import io.github.turtlebrainmc.serverroom.Registry;
 import io.github.turtlebrainmc.serverroom.block.GearBlock;
+import io.github.turtlebrainmc.serverroom.block.RouterBlock;
 import io.github.turtlebrainmc.serverroom.block.RouterBlockEntity;
+import io.github.turtlebrainmc.serverroom.block.SwitchBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -175,6 +177,45 @@ public class NetworkTests {
             h.assertTrue(fifth[0] != 0, "not placed yet");
             expect(h, fifth[0], "nil|no free port, add a switch", "true");
         });
+    }
+
+    /** Each computer lights one port, on the switch or router closest to it along the cable. */
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void portLightsCountDevices(GameTestHelper h) {
+        var router = new BlockPos(0, 1, 1);
+        var sw = new BlockPos(7, 1, 1);
+        h.setBlock(router, Registry.ROUTER.get());
+        row(h, DyeColor.WHITE, 1, 6);
+        h.setBlock(sw, Registry.SWITCH.get());
+        computer(h, new BlockPos(0, 2, 1), "nearRouter", "net.receive()");
+        computer(h, new BlockPos(7, 2, 1), "onSwitch", "net.receive()");
+        computer(h, new BlockPos(6, 2, 1), "nearSwitch", "net.receive()");
+        h.startSequence()
+            .thenWaitUntil(() -> {
+                h.assertBlockProperty(router, RouterBlock.PORTS, 1);
+                h.assertBlockProperty(sw, SwitchBlock.PORTS, 2);
+            })
+            .thenExecute(() -> h.setBlock(new BlockPos(6, 2, 1), net.minecraft.world.level.block.Blocks.AIR))
+            .thenWaitUntil(() -> h.assertBlockProperty(sw, SwitchBlock.PORTS, 1))
+            // Fill the router's 4 ports; the fifth computer beside it spills over to the switch.
+            .thenExecute(() -> {
+                computer(h, new BlockPos(0, 1, 0), "r2", "net.receive()");
+                computer(h, new BlockPos(0, 1, 2), "r3", "net.receive()");
+                computer(h, new BlockPos(1, 2, 1), "r4", "net.receive()");
+                computer(h, new BlockPos(1, 1, 2), "r5", "net.receive()");
+            })
+            .thenWaitUntil(() -> {
+                h.assertBlockProperty(router, RouterBlock.PORTS, 4);
+                h.assertBlockProperty(sw, SwitchBlock.PORTS, 2);
+            })
+            // No router: every light goes out.
+            .thenExecute(() -> h.setBlock(new BlockPos(3, 1, 1), net.minecraft.world.level.block.Blocks.AIR))
+            .thenWaitUntil(() -> {
+                h.assertBlockProperty(sw, SwitchBlock.PORTS, 0);
+                h.assertBlockProperty(sw, GearBlock.LIT, false);
+                h.assertBlockProperty(router, RouterBlock.PORTS, 4);
+            })
+            .thenSucceed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 600)

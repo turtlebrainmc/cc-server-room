@@ -2,7 +2,7 @@
   "parent": "minecraft:block/orientable",
   "textures": {
     "top": "ccserverroom:block/gear_top",
-    "front": "ccserverroom:block/router_front_on",
+    "front": "ccserverroom:block/switch_front_4",
     "side": "ccserverroom:block/gear_side"
   }
 }

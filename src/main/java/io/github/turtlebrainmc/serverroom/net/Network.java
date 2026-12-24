@@ -3,15 +3,22 @@ package io.github.turtlebrainmc.serverroom.net;
 import io.github.turtlebrainmc.serverroom.Config;
 import io.github.turtlebrainmc.serverroom.block.RouterBlockEntity;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** A snapshot of one connected group of cables, switches and routers. */
 public final class Network {
     final List<RouterBlockEntity> routers = new ArrayList<>();
-    int switches;
+    /** Every switch and router, and how many devices each has room for. Switches come first. */
+    final Map<BlockPos, Integer> gear = new LinkedHashMap<>();
+    /** The closest switch or router to each block, counted along the cable. */
+    final Map<BlockPos, Nearest> nearest = new HashMap<>();
     boolean tooBig;
     final long builtAt;
 
@@ -19,7 +26,14 @@ public final class Network {
     private List<Device> devices;
     private long devicesAt;
 
-    record Device(NetApi api, String name, boolean hasPort) {}
+    record Nearest(BlockPos gear, int distance) {}
+
+    /** @param port the switch or router this device is plugged into, or null when every port is taken */
+    record Device(NetApi api, String name, BlockPos port) {
+        boolean hasPort() {
+            return port != null;
+        }
+    }
 
     Network(NetworkManager manager, long builtAt) {
         this.manager = manager;
@@ -38,7 +52,14 @@ public final class Network {
     }
 
     public int ports() {
-        return Config.ROUTER_PORTS.get() + switches * Config.SWITCH_PORTS.get();
+        return gear.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    /** How many devices are plugged into one switch or router. */
+    public int portsUsedAt(BlockPos pos) {
+        var used = 0;
+        for (var device : devices()) if (pos.equals(device.port)) used++;
+        return used;
     }
 
     /** Everything plugged in. The oldest computers (lowest ID) get the ports when there are not enough. */
@@ -56,7 +77,7 @@ public final class Network {
         return null;
     }
 
-    public List<Component> describe() {
+    public List<Component> describe(BlockPos clicked) {
         var lines = new ArrayList<Component>();
         var problem = problem();
         if (problem != null) {
@@ -66,8 +87,11 @@ public final class Network {
         var all = devices();
         lines.add(Component.translatable("message.ccserverroom.online", name()).withStyle(ChatFormatting.GREEN));
         lines.add(Component.translatable("message.ccserverroom.ports", Math.min(all.size(), ports()), ports()));
+        if (gear.size() > 1) {
+            lines.add(Component.translatable("message.ccserverroom.ports_here", portsUsedAt(clicked), gear.getOrDefault(clicked, 0)));
+        }
         for (var device : all) {
-            lines.add(device.hasPort
+            lines.add(device.hasPort()
                 ? Component.literal(" - " + device.name)
                 : Component.translatable("message.ccserverroom.no_port", device.name).withStyle(ChatFormatting.YELLOW));
         }

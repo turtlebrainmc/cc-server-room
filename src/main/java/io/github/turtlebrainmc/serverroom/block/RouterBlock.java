@@ -9,12 +9,20 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 public final class RouterBlock extends GearBlock implements EntityBlock {
     private static final MapCodec<RouterBlock> CODEC = simpleCodec(RouterBlock::new);
 
+    public static final IntegerProperty PORTS = IntegerProperty.create("ports", 0, 4);
+
     public RouterBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public IntegerProperty portLights() {
+        return PORTS;
     }
 
     @Override

@@ -1,33 +1,153 @@
 {
   "variants": {
-    "facing=north,lit=false": {
+    "facing=north,lit=false,ports=0": {
       "model": "ccserverroom:block/router"
     },
-    "facing=north,lit=true": {
-      "model": "ccserverroom:block/router_on"
+    "facing=north,lit=false,ports=1": {
+      "model": "ccserverroom:block/router"
     },
-    "facing=east,lit=false": {
+    "facing=north,lit=false,ports=2": {
+      "model": "ccserverroom:block/router"
+    },
+    "facing=north,lit=false,ports=3": {
+      "model": "ccserverroom:block/router"
+    },
+    "facing=north,lit=false,ports=4": {
+      "model": "ccserverroom:block/router"
+    },
+    "facing=north,lit=true,ports=0": {
+      "model": "ccserverroom:block/router_0"
+    },
+    "facing=north,lit=true,ports=1": {
+      "model": "ccserverroom:block/router_1"
+    },
+    "facing=north,lit=true,ports=2": {
+      "model": "ccserverroom:block/router_2"
+    },
+    "facing=north,lit=true,ports=3": {
+      "model": "ccserverroom:block/router_3"
+    },
+    "facing=north,lit=true,ports=4": {
+      "model": "ccserverroom:block/router_4"
+    },
+    "facing=east,lit=false,ports=0": {
       "model": "ccserverroom:block/router",
       "y": 90
     },
-    "facing=east,lit=true": {
-      "model": "ccserverroom:block/router_on",
+    "facing=east,lit=false,ports=1": {
+      "model": "ccserverroom:block/router",
       "y": 90
     },
-    "facing=south,lit=false": {
+    "facing=east,lit=false,ports=2": {
+      "model": "ccserverroom:block/router",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=3": {
+      "model": "ccserverroom:block/router",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=4": {
+      "model": "ccserverroom:block/router",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=0": {
+      "model": "ccserverroom:block/router_0",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=1": {
+      "model": "ccserverroom:block/router_1",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=2": {
+      "model": "ccserverroom:block/router_2",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=3": {
+      "model": "ccserverroom:block/router_3",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=4": {
+      "model": "ccserverroom:block/router_4",
+      "y": 90
+    },
+    "facing=south,lit=false,ports=0": {
       "model": "ccserverroom:block/router",
       "y": 180
     },
-    "facing=south,lit=true": {
-      "model": "ccserverroom:block/router_on",
+    "facing=south,lit=false,ports=1": {
+      "model": "ccserverroom:block/router",
       "y": 180
     },
-    "facing=west,lit=false": {
+    "facing=south,lit=false,ports=2": {
+      "model": "ccserverroom:block/router",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=3": {
+      "model": "ccserverroom:block/router",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=4": {
+      "model": "ccserverroom:block/router",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=0": {
+      "model": "ccserverroom:block/router_0",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=1": {
+      "model": "ccserverroom:block/router_1",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=2": {
+      "model": "ccserverroom:block/router_2",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=3": {
+      "model": "ccserverroom:block/router_3",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=4": {
+      "model": "ccserverroom:block/router_4",
+      "y": 180
+    },
+    "facing=west,lit=false,ports=0": {
       "model": "ccserverroom:block/router",
       "y": 270
     },
-    "facing=west,lit=true": {
-      "model": "ccserverroom:block/router_on",
+    "facing=west,lit=false,ports=1": {
+      "model": "ccserverroom:block/router",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=2": {
+      "model": "ccserverroom:block/router",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=3": {
+      "model": "ccserverroom:block/router",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=4": {
+      "model": "ccserverroom:block/router",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=0": {
+      "model": "ccserverroom:block/router_0",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=1": {
+      "model": "ccserverroom:block/router_1",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=2": {
+      "model": "ccserverroom:block/router_2",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=3": {
+      "model": "ccserverroom:block/router_3",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=4": {
+      "model": "ccserverroom:block/router_4",
       "y": 270
     }
   }

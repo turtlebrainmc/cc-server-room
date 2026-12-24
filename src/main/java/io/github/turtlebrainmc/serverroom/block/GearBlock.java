@@ -2,6 +2,7 @@ package io.github.turtlebrainmc.serverroom.block;
 
 import io.github.turtlebrainmc.serverroom.net.NetworkManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -14,22 +15,26 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Shared parts of the router and switch: a front face, status lights and right-click for status. */
 public abstract class GearBlock extends HorizontalDirectionalBlock implements NetworkBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final int LIGHT_CHECK_TICKS = 20;
+    private static final int LIGHT_CHECK_TICKS = 10;
 
     protected GearBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.NORTH).setValue(LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(portLights(), 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT);
+        builder.add(FACING, LIT, portLights());
     }
+
+    /** How many port lights are on. Its maximum is the number of ports drawn on the front. */
+    public abstract IntegerProperty portLights();
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -52,15 +57,18 @@ public abstract class GearBlock extends HorizontalDirectionalBlock implements Ne
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        var online = NetworkManager.of(level).networkAt(pos).problem() == null;
-        if (state.getValue(LIT) != online) level.setBlock(pos, state.setValue(LIT, online), Block.UPDATE_CLIENTS);
+        var network = NetworkManager.of(level).networkAt(pos);
+        var online = network.problem() == null;
+        var drawn = portLights().getPossibleValues().size() - 1;
+        var next = state.setValue(LIT, online).setValue(portLights(), online ? Math.min(network.portsUsedAt(pos), drawn) : 0);
+        if (next != state) level.setBlock(pos, next, Block.UPDATE_CLIENTS);
         level.scheduleTick(pos, this, LIGHT_CHECK_TICKS);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server) {
-            NetworkManager.of(server).networkAt(pos).describe().forEach(player::sendSystemMessage);
+            NetworkManager.of(server).networkAt(pos).describe(pos).forEach(player::sendSystemMessage);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

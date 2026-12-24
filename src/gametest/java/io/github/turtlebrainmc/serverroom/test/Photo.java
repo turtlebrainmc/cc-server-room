@@ -76,14 +76,23 @@ public final class Photo {
             put.accept(new BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ);
         Block pc = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("computercraft:computer_advanced"));
         Block turtle = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("computercraft:turtle_normal"));
-        level.setBlockAndUpdate(new BlockPos(0, y, 0), Registry.ROUTER.get().defaultBlockState().setValue(GearBlock.FACING, Direction.SOUTH));
-        level.setBlockAndUpdate(new BlockPos(0, y + 1, 0), Registry.SWITCH.get().defaultBlockState().setValue(GearBlock.FACING, Direction.SOUTH));
-        put.accept(new BlockPos(3, y, 0), pc);
-        level.setBlockAndUpdate(new BlockPos(3, y, 0), pc.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        level.setBlockAndUpdate(new BlockPos(-3, y, 0), turtle.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        for (var x : new int[]{1, 2}) put.accept(new BlockPos(x, y, 0), Registry.CABLES.get(DyeColor.BLUE).get());
-        for (var x : new int[]{-1, -2}) put.accept(new BlockPos(x, y, 0), Registry.CABLES.get(DyeColor.ORANGE).get());
-        for (var c : DyeColor.values()) put.accept(new BlockPos(c.getId() % 8 - 4, y + 1 + c.getId() / 8, -2), Registry.CABLES.get(c).get());
-        for (var p : server.getPlayerList().getPlayers()) p.teleportTo(level, 0.5, y + 1.2, 4.6, 180, 18);
+        // Frozen, so the lights stay as set here without real computers running.
+        server.tickRateManager().setFrozen(true);
+        gear(level, new BlockPos(0, y, 0), Registry.ROUTER.get(), 2, true);
+        gear(level, new BlockPos(0, y + 1, 0), Registry.SWITCH.get(), 3, true);
+        gear(level, new BlockPos(-1, y, 0), Registry.SWITCH.get(), 0, false);
+        gear(level, new BlockPos(-1, y + 1, 0), Registry.SWITCH.get(), 1, true);
+        gear(level, new BlockPos(1, y, 0), Registry.ROUTER.get(), 4, true);
+        gear(level, new BlockPos(1, y + 1, 0), Registry.SWITCH.get(), 8, true);
+        level.setBlockAndUpdate(new BlockPos(4, y, 0), pc.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        level.setBlockAndUpdate(new BlockPos(-4, y, 0), turtle.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        for (var x : new int[]{2, 3}) put.accept(new BlockPos(x, y, 0), Registry.CABLES.get(DyeColor.BLUE).get());
+        for (var x : new int[]{-2, -3}) put.accept(new BlockPos(x, y, 0), Registry.CABLES.get(DyeColor.ORANGE).get());
+        for (var p : server.getPlayerList().getPlayers()) p.teleportTo(level, 0.5, y + 0.2, 3.6, 180, 10);
+    }
+
+    private static void gear(net.minecraft.server.level.ServerLevel level, BlockPos pos, GearBlock block, int ports, boolean lit) {
+        level.setBlockAndUpdate(pos, block.defaultBlockState().setValue(GearBlock.FACING, Direction.SOUTH)
+            .setValue(GearBlock.LIT, lit).setValue(block.portLights(), ports));
     }
 }

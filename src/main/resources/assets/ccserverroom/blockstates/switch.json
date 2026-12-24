@@ -1,33 +1,273 @@
 {
   "variants": {
-    "facing=north,lit=false": {
+    "facing=north,lit=false,ports=0": {
       "model": "ccserverroom:block/switch"
     },
-    "facing=north,lit=true": {
-      "model": "ccserverroom:block/switch_on"
+    "facing=north,lit=false,ports=1": {
+      "model": "ccserverroom:block/switch"
     },
-    "facing=east,lit=false": {
+    "facing=north,lit=false,ports=2": {
+      "model": "ccserverroom:block/switch"
+    },
+    "facing=north,lit=false,ports=3": {
+      "model": "ccserverroom:block/switch"
+    },
+    "facing=north,lit=false,ports=4": {
+      "model": "ccserverroom:block/switch"
+    },
+    "facing=north,lit=false,ports=5": {
+      "model": "ccserverroom:block/switch"
+    },
+    "facing=north,lit=false,ports=6": {
+      "model": "ccserverroom:block/switch"
+    },
+    "facing=north,lit=false,ports=7": {
+      "model": "ccserverroom:block/switch"
+    },
+    "facing=north,lit=false,ports=8": {
+      "model": "ccserverroom:block/switch"
+    },
+    "facing=north,lit=true,ports=0": {
+      "model": "ccserverroom:block/switch_0"
+    },
+    "facing=north,lit=true,ports=1": {
+      "model": "ccserverroom:block/switch_1"
+    },
+    "facing=north,lit=true,ports=2": {
+      "model": "ccserverroom:block/switch_2"
+    },
+    "facing=north,lit=true,ports=3": {
+      "model": "ccserverroom:block/switch_3"
+    },
+    "facing=north,lit=true,ports=4": {
+      "model": "ccserverroom:block/switch_4"
+    },
+    "facing=north,lit=true,ports=5": {
+      "model": "ccserverroom:block/switch_5"
+    },
+    "facing=north,lit=true,ports=6": {
+      "model": "ccserverroom:block/switch_6"
+    },
+    "facing=north,lit=true,ports=7": {
+      "model": "ccserverroom:block/switch_7"
+    },
+    "facing=north,lit=true,ports=8": {
+      "model": "ccserverroom:block/switch_8"
+    },
+    "facing=east,lit=false,ports=0": {
       "model": "ccserverroom:block/switch",
       "y": 90
     },
-    "facing=east,lit=true": {
-      "model": "ccserverroom:block/switch_on",
+    "facing=east,lit=false,ports=1": {
+      "model": "ccserverroom:block/switch",
       "y": 90
     },
-    "facing=south,lit=false": {
+    "facing=east,lit=false,ports=2": {
+      "model": "ccserverroom:block/switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=3": {
+      "model": "ccserverroom:block/switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=4": {
+      "model": "ccserverroom:block/switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=5": {
+      "model": "ccserverroom:block/switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=6": {
+      "model": "ccserverroom:block/switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=7": {
+      "model": "ccserverroom:block/switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=8": {
+      "model": "ccserverroom:block/switch",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=0": {
+      "model": "ccserverroom:block/switch_0",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=1": {
+      "model": "ccserverroom:block/switch_1",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=2": {
+      "model": "ccserverroom:block/switch_2",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=3": {
+      "model": "ccserverroom:block/switch_3",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=4": {
+      "model": "ccserverroom:block/switch_4",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=5": {
+      "model": "ccserverroom:block/switch_5",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=6": {
+      "model": "ccserverroom:block/switch_6",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=7": {
+      "model": "ccserverroom:block/switch_7",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=8": {
+      "model": "ccserverroom:block/switch_8",
+      "y": 90
+    },
+    "facing=south,lit=false,ports=0": {
       "model": "ccserverroom:block/switch",
       "y": 180
     },
-    "facing=south,lit=true": {
-      "model": "ccserverroom:block/switch_on",
+    "facing=south,lit=false,ports=1": {
+      "model": "ccserverroom:block/switch",
       "y": 180
     },
-    "facing=west,lit=false": {
+    "facing=south,lit=false,ports=2": {
+      "model": "ccserverroom:block/switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=3": {
+      "model": "ccserverroom:block/switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=4": {
+      "model": "ccserverroom:block/switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=5": {
+      "model": "ccserverroom:block/switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=6": {
+      "model": "ccserverroom:block/switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=7": {
+      "model": "ccserverroom:block/switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=8": {
+      "model": "ccserverroom:block/switch",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=0": {
+      "model": "ccserverroom:block/switch_0",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=1": {
+      "model": "ccserverroom:block/switch_1",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=2": {
+      "model": "ccserverroom:block/switch_2",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=3": {
+      "model": "ccserverroom:block/switch_3",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=4": {
+      "model": "ccserverroom:block/switch_4",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=5": {
+      "model": "ccserverroom:block/switch_5",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=6": {
+      "model": "ccserverroom:block/switch_6",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=7": {
+      "model": "ccserverroom:block/switch_7",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=8": {
+      "model": "ccserverroom:block/switch_8",
+      "y": 180
+    },
+    "facing=west,lit=false,ports=0": {
       "model": "ccserverroom:block/switch",
       "y": 270
     },
-    "facing=west,lit=true": {
-      "model": "ccserverroom:block/switch_on",
+    "facing=west,lit=false,ports=1": {
+      "model": "ccserverroom:block/switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=2": {
+      "model": "ccserverroom:block/switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=3": {
+      "model": "ccserverroom:block/switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=4": {
+      "model": "ccserverroom:block/switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=5": {
+      "model": "ccserverroom:block/switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=6": {
+      "model": "ccserverroom:block/switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=7": {
+      "model": "ccserverroom:block/switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=8": {
+      "model": "ccserverroom:block/switch",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=0": {
+      "model": "ccserverroom:block/switch_0",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=1": {
+      "model": "ccserverroom:block/switch_1",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=2": {
+      "model": "ccserverroom:block/switch_2",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=3": {
+      "model": "ccserverroom:block/switch_3",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=4": {
+      "model": "ccserverroom:block/switch_4",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=5": {
+      "model": "ccserverroom:block/switch_5",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=6": {
+      "model": "ccserverroom:block/switch_6",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=7": {
+      "model": "ccserverroom:block/switch_7",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=8": {
+      "model": "ccserverroom:block/switch_8",
       "y": 270
     }
   }
