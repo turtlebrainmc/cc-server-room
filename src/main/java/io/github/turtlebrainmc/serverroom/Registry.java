@@ -18,6 +18,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -29,7 +30,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 public final class Registry {
@@ -44,6 +47,9 @@ public final class Registry {
         DeferredRegister.create(ITurtleUpgrade.typeRegistry(), ServerRoom.ID);
     private static final DeferredRegister<UpgradeType<? extends IPocketUpgrade>> POCKET_UPGRADES =
         DeferredRegister.create(IPocketUpgrade.typeRegistry(), ServerRoom.ID);
+
+    /** Items that optional parts of the mod add to the creative tab. */
+    public static final List<ItemLike> EXTRA_ITEMS = new ArrayList<>();
 
     /** Blocks that cables plug into: computers and turtles. */
     public static final TagKey<Block> NETWORK_DEVICES = BlockTags.create(id("network_devices"));
@@ -86,6 +92,7 @@ public final class Registry {
                 out.accept(SWITCH);
                 out.accept(ACCESS_POINT);
                 out.accept(WIFI_CARD);
+                EXTRA_ITEMS.forEach(out::accept);
                 CABLES.values().forEach(out::accept);
             }).build());
     }

@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Hangs on a wall, ceiling or floor and gives out WiFi. FACING points away from the surface. Cable can reach it
  * from behind, through the wall, or from any other side.
  */
-public final class AccessPointBlock extends DirectionalBlock implements NetworkBlock, EntityBlock {
+public final class AccessPointBlock extends DirectionalBlock implements AttachmentBlock, EntityBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     private static final MapCodec<AccessPointBlock> CODEC = simpleCodec(AccessPointBlock::new);
     private static final int LIGHT_CHECK_TICKS = 10;

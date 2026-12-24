@@ -111,6 +111,30 @@ public final class NetApi implements ILuaAPI {
         return label != null && !label.isBlank() ? label.trim() : (isTurtle() ? "turtle-" : "computer-") + id();
     }
 
+    /** The running {@code net} commands of the computer another API belongs to, or null while it starts. */
+    public static NetApi sameComputer(IComputerSystem other) {
+        for (var api : NetworkManager.RUNNING) {
+            if (api.id() == other.getID() && api.level() == other.getLevel() && api.position().equals(other.getPosition())) return api;
+        }
+        return null;
+    }
+
+    /** The working network this computer may use storage on, or the reason it may not. */
+    public record Access(Network network, String problem) {}
+
+    /** Computers on a cable and the owner's own devices may use storage. Guests on WiFi may only send messages. */
+    public Access storageAccess() {
+        var link = link();
+        if (link.problem != null) return new Access(null, link.problem);
+        if (link.self.signal() > 0 && !link.network.router().isOwner(owner())) return new Access(null, "guests can't use storage");
+        return new Access(link.network, null);
+    }
+
+    /** Counts one action against this computer's limit. True when it has done too much this second. */
+    public boolean isTooFast() {
+        return overRateLimit() != null;
+    }
+
     /** This computer's place on a working network, or the reason it has none. */
     private record Link(Network network, Network.Device self, String problem) {}
 

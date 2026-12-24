@@ -20,11 +20,13 @@ public final class Network {
     final Map<BlockPos, Integer> gear = new LinkedHashMap<>();
     /** The closest switch or router to each block, counted along the cable. */
     final Map<BlockPos, Nearest> nearest = new HashMap<>();
-    /** Every access point on the network, in a fixed order. */
+    /** Access points, AE2 gateways and other blocks that each use a port, in a fixed order. */
+    final TreeSet<BlockPos> attachments = new TreeSet<>();
+    /** The access points among them. */
     final TreeSet<BlockPos> accessPoints = new TreeSet<>();
-    /** The switch or router each access point is plugged into. One that is missing here found no free port. */
-    final Map<BlockPos, BlockPos> accessPointPorts = new HashMap<>();
-    /** Ports left for computers after the access points took theirs. */
+    /** The switch or router each attachment is plugged into. One that is missing here found no free port. */
+    final Map<BlockPos, BlockPos> attachmentPorts = new HashMap<>();
+    /** Ports left for computers after the attachments took theirs. */
     Map<BlockPos, Integer> freePorts = Map.of();
     boolean tooBig;
     final long builtAt;
@@ -65,9 +67,13 @@ public final class Network {
         return routers.size() == 1 ? routers.getFirst() : null;
     }
 
-    /** Whether an access point is up and handing out WiFi. */
-    public boolean serves(BlockPos accessPoint) {
-        return problem() == null && accessPointPorts.containsKey(accessPoint);
+    /** Whether an access point or gateway is up: the network works and it has a port. */
+    public boolean serves(BlockPos attachment) {
+        return problem() == null && attachmentPorts.containsKey(attachment);
+    }
+
+    public Iterable<BlockPos> attachments() {
+        return attachments;
     }
 
     public int ports() {
@@ -75,15 +81,15 @@ public final class Network {
     }
 
     int portsUsed() {
-        var used = accessPointPorts.size();
+        var used = attachmentPorts.size();
         for (var device : devices()) if (device.port != null) used++;
         return used;
     }
 
-    /** How many computers and access points are plugged into one switch or router. */
+    /** How many computers and attachments are plugged into one switch or router. */
     public int portsUsedAt(BlockPos pos) {
         var used = 0;
-        for (var port : accessPointPorts.values()) if (port.equals(pos)) used++;
+        for (var port : attachmentPorts.values()) if (port.equals(pos)) used++;
         for (var device : devices()) if (pos.equals(device.port)) used++;
         return used;
     }
@@ -116,14 +122,14 @@ public final class Network {
         var all = devices();
         lines.add(Component.translatable("message.ccserverroom.online", name()).withStyle(ChatFormatting.GREEN));
         lines.add(Component.translatable("message.ccserverroom.ports", portsUsed(), ports()));
-        if (accessPoints.contains(clicked)) {
-            lines.add(serves(clicked)
-                ? Component.translatable("message.ccserverroom.range", Config.WIFI_RANGE.get())
-                : Component.translatable("message.ccserverroom.ap_no_port").withStyle(ChatFormatting.YELLOW));
+        if (attachments.contains(clicked) && !serves(clicked)) {
+            lines.add(Component.translatable("message.ccserverroom.block_no_port").withStyle(ChatFormatting.YELLOW));
+        } else if (accessPoints.contains(clicked)) {
+            lines.add(Component.translatable("message.ccserverroom.range", Config.WIFI_RANGE.get()));
         } else if (gear.size() > 1 && gear.containsKey(clicked)) {
             lines.add(Component.translatable("message.ccserverroom.ports_here", portsUsedAt(clicked), gear.get(clicked)));
         }
-        if (!accessPoints.isEmpty()) lines.add(Component.translatable("message.ccserverroom.access_points", accessPointPorts.size()));
+        if (!accessPoints.isEmpty()) lines.add(Component.translatable("message.ccserverroom.access_points", accessPoints.stream().filter(this::serves).count()));
         for (var device : all) {
             lines.add(device.signal > 0 ? Component.translatable("message.ccserverroom.wifi_device", device.name, device.signal)
                 : device.port != null ? Component.literal(" - " + device.name)

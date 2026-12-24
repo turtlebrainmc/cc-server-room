@@ -2,6 +2,10 @@
   "values": [
     "ccserverroom:router",
     "ccserverroom:switch",
-    "ccserverroom:access_point"
+    "ccserverroom:access_point",
+    {
+      "id": "ccserverroom:ae2_gateway",
+      "required": false
+    }
   ]
 }

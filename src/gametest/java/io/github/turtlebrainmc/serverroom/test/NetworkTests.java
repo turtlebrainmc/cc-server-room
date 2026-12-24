@@ -55,16 +55,16 @@ public class NetworkTests {
         return h.getLevel().getServer().getWorldPath(new LevelResource("computercraft/computer/" + id)).resolve(name);
     }
 
-    private static int computer(GameTestHelper h, BlockPos pos, String label, String lua) {
+    static int computer(GameTestHelper h, BlockPos pos, String label, String lua) {
         return computer(h, pos, "computer_normal", label, lua, 0);
     }
 
-    private static int computer(GameTestHelper h, BlockPos pos, String type, String label, String lua, int fuel) {
+    static int computer(GameTestHelper h, BlockPos pos, String type, String label, String lua, int fuel) {
         return computer(h, pos, type, label, lua, fuel, null);
     }
 
     /** @param wifiOwner gives a turtle a WiFi card and this owner */
-    private static int computer(GameTestHelper h, BlockPos pos, String type, String label, String lua, int fuel, UUID wifiOwner) {
+    static int computer(GameTestHelper h, BlockPos pos, String type, String label, String lua, int fuel, UUID wifiOwner) {
         var id = NEXT_ID.incrementAndGet();
         try {
             Files.createDirectories(file(h, id, "").toAbsolutePath());
@@ -94,7 +94,7 @@ public class NetworkTests {
         return id;
     }
 
-    private static List<String> output(GameTestHelper h, int id) {
+    static List<String> output(GameTestHelper h, int id) {
         try {
             var path = file(h, id, "out.txt");
             return Files.exists(path) ? Files.readAllLines(path) : List.of();
@@ -103,7 +103,7 @@ public class NetworkTests {
         }
     }
 
-    private static void expect(GameTestHelper h, int id, String... lines) {
+    static void expect(GameTestHelper h, int id, String... lines) {
         var got = output(h, id);
         h.assertTrue(got.contains("END"), "computer " + id + " has not finished: " + got);
         var want = new java.util.ArrayList<>(List.of(lines));
@@ -111,11 +111,11 @@ public class NetworkTests {
         h.assertTrue(got.equals(want), "wanted " + want + " but got " + got);
     }
 
-    private static Block cable(DyeColor color) {
+    static Block cable(DyeColor color) {
         return Registry.CABLES.get(color).get();
     }
 
-    private static void row(GameTestHelper h, DyeColor color, int from, int to) {
+    static void row(GameTestHelper h, DyeColor color, int from, int to) {
         for (var x = from; x <= to; x++) h.setBlock(new BlockPos(x, 1, 1), cable(color));
     }
 
@@ -305,7 +305,7 @@ public class NetworkTests {
         });
     }
 
-    private static void ownedRouter(GameTestHelper h, BlockPos pos, UUID owner, String name) {
+    static void ownedRouter(GameTestHelper h, BlockPos pos, UUID owner, String name) {
         h.setBlock(pos, Registry.ROUTER.get());
         var router = h.getLevel().getBlockEntity(h.absolutePos(pos));
         var tag = router.saveWithoutMetadata(h.getLevel().registryAccess());
@@ -314,7 +314,7 @@ public class NetworkTests {
         router.loadWithComponents(tag, h.getLevel().registryAccess());
     }
 
-    private static void accessPoint(GameTestHelper h, BlockPos pos, Direction facing) {
+    static void accessPoint(GameTestHelper h, BlockPos pos, Direction facing) {
         h.setBlock(pos, Registry.ACCESS_POINT.get().defaultBlockState().setValue(AccessPointBlock.FACING, facing));
     }
 
@@ -433,7 +433,7 @@ public class NetworkTests {
         h.succeed();
     }
 
-    private static void craft(GameTestHelper h, int count, net.minecraft.world.item.Item want, ItemStack... grid) {
+    static void craft(GameTestHelper h, int count, net.minecraft.world.item.Item want, ItemStack... grid) {
         var input = CraftingInput.of(3, 3, List.of(grid));
         var recipe = h.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, h.getLevel());
         h.assertTrue(recipe.isPresent(), "no recipe for " + want);

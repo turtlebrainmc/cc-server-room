@@ -2,13 +2,13 @@
 
 Real networking for ComputerCraft. Connect computers and turtles with routers, switches, Ethernet cable and WiFi, then talk by name with one line of Lua.
 
-**Early development.** Version 0.2.0 has wired networks and WiFi. AE2 storage access comes next.
+**Early development.** Version 0.3.0 has wired networks, WiFi and AE2 storage access.
 
-Needs Minecraft 1.21.1, NeoForge 21.1 or newer, and CC: Tweaked 1.113.1 or newer. Install it on both the server and every player's game.
+Needs Minecraft 1.21.1, NeoForge 21.1 or newer, and CC: Tweaked 1.113.1 or newer. Applied Energistics 2 is optional and adds the AE2 gateway. Install it on both the server and every player's game.
 
 ## Download
 
-[Download cc-server-room-1.21.1-0.2.0.jar](https://github.com/turtlebrainmc/cc-server-room/raw/main/downloads/cc-server-room-1.21.1-0.2.0.jar) and put it in your `mods` folder. This is an early test version, so back up any world you care about.
+[Download cc-server-room-1.21.1-0.3.0.jar](https://github.com/turtlebrainmc/cc-server-room/raw/main/downloads/cc-server-room-1.21.1-0.3.0.jar) and put it in your `mods` folder. This is an early test version, so back up any world you care about.
 
 ## Build a network
 
@@ -28,6 +28,16 @@ Cables of different colors don't connect to each other. Every color connects to 
 
 **Letting other players in:** nobody else can join until you set a password. On a computer that is plugged in by cable, run `net.setPassword("your password")`. They run `net.join("your network", "your password")` once on each device. Changing the password disconnects everyone who used the old one.
 
+## Connect AE2 storage
+
+1. Place an **AE2 gateway** touching your Ethernet cable, switch or router. It uses one port.
+2. Connect an ME cable to any side of it. It uses one ME channel and a little power.
+3. Put a **chest** beside the gateway. Items you export land there.
+
+Its crystal lights up when both sides are connected. Right-click it to see what's wrong if it stays dark. A turtle that touches the gateway can export straight into its own inventory.
+
+Computers on a cable and the owner's own turtles and pocket computers can use storage. Guests who joined WiFi with a password can only send messages.
+
 ## Lua commands
 
 A computer's name is its label (`label set chopper`). Without one it is `computer-5` or `turtle-5`. If two share a label, the newer one gets its ID added.
@@ -45,12 +55,36 @@ A computer's name is its label (`label set chopper`). Without one it is `compute
 | `net.join(network, [password])` | `true` |
 | `net.setPassword([password])` | `true`; leave the password out to clear it |
 
+With an AE2 gateway on the network, every computer on it also gets these:
+
+| Command | Returns |
+| --- | --- |
+| `ae.count(item)` | how many are stored; fluids count in millibuckets |
+| `ae.list([search])` | a list of `{ name, label, count, type, craftable }`, most first |
+| `ae.export(item, [count], [side])` | how many moved out of storage, and a reason if fewer than asked |
+| `ae.import([item], [count], [side])` | how many moved into storage; with no item it takes everything |
+| `ae.craft(item, [count])` | `true` once AE2 starts the job |
+| `ae.crafting(item)` | how many are on order, 0 when done |
+| `ae.status()` | a table: `online`, `problem`, `types`, `power`, `maxPower`, `powerUse`, `cpus`, `freeCpus` |
+
+Item names look like `minecraft:coal`, or just `coal` for Minecraft's own items. A side is `up`, `down`, `north`, `south`, `east` or `west` of the gateway. Crafting needs a pattern and a crafting CPU, as usual in AE2.
+
+A turtle parked beside the gateway can refuel itself:
+
+```lua
+if turtle.getFuelLevel() < 100 then
+  local got, why = ae.export("coal", 16)
+  if got then turtle.refuel() else print("No coal: " .. why) end
+end
+```
+
 When something fails you get `nil` and a plain reason, such as `no free port, add a switch`. Messages can be text, numbers, true/false or tables. Each one also arrives as a `net_message` event with the sender and message.
 
 Like all ComputerCraft events, messages that arrive during `sleep` are lost. Use `parallel` to listen while doing other work.
 
 ## Changes
 
+- **0.3.0:** AE2 gateway and the `ae` commands. Turtles fall back to WiFi when a switch they touch is full.
 - **0.2.0:** WiFi: access point, WiFi card, passwords. Fixed a moment of "still connecting" after a turtle moves.
 - **0.1.1:** port lights show how many devices are plugged in, plus a blue connected light.
 - **0.1.0:** first test version.
@@ -61,6 +95,6 @@ Like all ComputerCraft events, messages that arrive during `sleep` are lost. Use
 
 ## Building
 
-`gradle build` makes the mod file in `build/libs`. `gradle runGameTestServer` runs the tests with real ComputerCraft computers. `python3 tools/make_assets.py` redraws the art and rewrites the recipes.
+`gradle build` makes the mod file in `build/libs`. `gradle runGameTestServer` runs the tests with real ComputerCraft computers and a real ME network. Add `-PnoAe2` to test without AE2. `python3 tools/make_assets.py` redraws the art and rewrites the recipes.
 
 Written with help from Claude. MIT license.

@@ -62,6 +62,23 @@ for name, (fn, ports) in GEAR.items():
         for f in range(8): strip.paste(fn(f, used), (0, 16 * f))
         save(strip, f'block/{name}_front_{used}')
         put(f'{A}/textures/block/{name}_front_{used}.png.mcmeta', {'animation': {'frametime': 3}})
+# AE2 gateway: a crystal between a data arrow and a storage arrow.
+def gateway(frame):
+    im = GW.copy(); d = ImageDraw.Draw(im); on = frame is not None
+    d.rectangle([2, 3, 13, 12], fill=(16, 15, 24, 255))
+    core = [(168, 112, 240), (184, 134, 248), (204, 164, 255), (184, 134, 248)][frame % 8 // 2] if on else (52, 46, 66)
+    for y, half in zip(range(4, 12), (0, 1, 2, 2, 2, 2, 1, 0)): d.line([(7 - half, y), (8 + half, y)], fill=core + (255,))
+    if on: d.line([(6, 6), (7, 5)], fill=(240, 226, 255, 255))
+    arrow = lambda x, tip, color: (d.line([(x, 7), (x + 1, 7)], fill=color), d.line([(x, 8), (x + 1, 8)], fill=color), d.point([(tip, 6), (tip, 9)], fill=color))
+    arrow(3, 4, OFF if not on else BLUE if frame % 8 < 5 else (38, 92, 140, 255))
+    arrow(11, 11, OFF if not on else GREEN if (frame + 4) % 8 < 5 else DIM)
+    linked(d, (14, 14), frame)
+    return im
+GW = case((52, 48, 66)); save(gateway(None), 'block/ae2_gateway_front')
+strip = Image.new('RGBA', (16, 16 * 8))
+for f in range(8): strip.paste(gateway(f), (0, 16 * f))
+save(strip, 'block/ae2_gateway_front_on'); put(f'{A}/textures/block/ae2_gateway_front_on.png.mcmeta', {'animation': {'frametime': 4}})
+
 # Access point: a light panel with three arcs that ripple outward.
 def arcs(d, cx, cy, frame, on, off):
     for i, pts in enumerate(([(0, 0)], [(-2, -1), (-1, -2), (0, -2), (1, -2), (2, -1)], [(-4, -2), (-3, -3), (-2, -4), (-1, -4), (0, -4), (1, -4), (2, -4), (3, -3), (4, -2)])):
@@ -106,6 +123,13 @@ for name, (fn, ports) in GEAR.items():
     put(f'{A}/blockstates/{name}.json', {'variants': {
         f'facing={f},lit={str(l).lower()},ports={n}': {'model': f'{M}block/{name}' + (f'_{n}' if l else ''), **({'y': y} if y else {})}
         for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for l in (False, True) for n in range(ports + 1)}})
+for on in ('', '_on'):
+    put(f'{A}/models/block/ae2_gateway{on}.json', {'parent': 'minecraft:block/orientable', 'textures': {
+        'top': M + 'block/gear_top', 'front': f'{M}block/ae2_gateway_front{on}', 'side': M + 'block/gear_side'}})
+put(f'{A}/models/item/ae2_gateway.json', {'parent': M + 'block/ae2_gateway_on'})
+put(f'{A}/blockstates/ae2_gateway.json', {'variants': {
+    f'facing={f},lit={str(l).lower()}': {'model': M + 'block/ae2_gateway' + ('_on' if l else ''), **({'y': y} if y else {})}
+    for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for l in (False, True)}})
 def box(a, b, faces): return {'from': a, 'to': b, 'faces': {f: {'texture': '#cable', 'tintindex': 0} for f in faces}}
 ALL = ['north', 'south', 'east', 'west', 'up', 'down']
 T = {'particle': M + 'block/cable', 'cable': M + 'block/cable'}
@@ -152,7 +176,8 @@ put(f'{A}/models/item/cable.json', {'parent': 'minecraft:item/generated', 'textu
 lang = {'itemGroup.ccserverroom': 'CC: Server Room', 'block.ccserverroom.router': 'Router', 'block.ccserverroom.switch': 'Switch',
         'block.ccserverroom.access_point': 'Access Point', 'item.ccserverroom.wifi_card': 'WiFi Card',
         'upgrade.ccserverroom.wifi_card.adjective': 'WiFi', 'message.ccserverroom.range': 'WiFi range: %s blocks',
-        'message.ccserverroom.ap_no_port': 'This access point has no free port. Add a switch.',
+        'block.ccserverroom.ae2_gateway': 'AE2 Gateway', 'message.ccserverroom.ae2_online': 'AE2: connected, %s types stored',
+        'message.ccserverroom.ae2_offline': 'AE2: %s', 'message.ccserverroom.block_no_port': 'This block has no free port. Add a switch.',
         'message.ccserverroom.access_points': 'Access points: %s', 'message.ccserverroom.wifi_device': ' - %s (WiFi %s%%)',
         'message.ccserverroom.offline': 'Offline: %s', 'message.ccserverroom.online': 'Online: %s',
         'message.ccserverroom.ports': 'Ports used: %s of %s', 'message.ccserverroom.ports_here': 'Ports used on this one: %s of %s', 'message.ccserverroom.no_port': ' - %s (no free port, add a switch)'}
@@ -160,11 +185,12 @@ lang = {'itemGroup.ccserverroom': 'CC: Server Room', 'block.ccserverroom.router'
 # ---- recipes, loot, tags ----
 def item(i): return {'item': i}
 def tag(t): return {'tag': t}
-def recipe(name, pattern, key, count=1, group=None):
-    put(f'{D}/recipe/{name}.json', {'type': 'minecraft:crafting_shaped', 'category': 'redstone', **({'group': group} if group else {}),
+IF_AE2 = {'neoforge:conditions': [{'type': 'neoforge:mod_loaded', 'modid': 'ae2'}]}
+def recipe(name, pattern, key, count=1, group=None, extra={}):
+    put(f'{D}/recipe/{name}.json', {**extra, 'type': 'minecraft:crafting_shaped', 'category': 'redstone', **({'group': group} if group else {}),
         'pattern': pattern, 'key': key, 'result': {'id': M + name, 'count': count}})
-def loot(name, functions=None):
-    put(f'{D}/loot_table/blocks/{name}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0,
+def loot(name, functions=None, extra={}):
+    put(f'{D}/loot_table/blocks/{name}.json', {**extra, 'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0,
         'conditions': [{'condition': 'minecraft:survives_explosion'}],
         'entries': [{'type': 'minecraft:item', 'name': M + name, **({'functions': functions} if functions else {})}]}]})
 for c in COLORS:
@@ -183,6 +209,8 @@ MODEM = [item('computercraft:wireless_modem_normal'), item('computercraft:wirele
 recipe('access_point', ['IMI', 'ICI'], {'I': tag('c:ingots/iron'), 'M': MODEM, 'C': CABLE})
 recipe('wifi_card', ['MGC'], {'M': MODEM, 'G': tag('c:ingots/gold'), 'C': CABLE})
 loot('access_point')
+recipe('ae2_gateway', ['PIP', ' S '], {'P': item('ae2:engineering_processor'), 'I': item('ae2:interface'), 'S': item(M + 'switch')}, extra=IF_AE2)
+loot('ae2_gateway', extra=IF_AE2)
 for kind in ('turtle', 'pocket'):
     put(f'{D}/computercraft/{kind}_upgrade/wifi_card.json', {'type': M + 'wifi_card', 'item': M + 'wifi_card'})
 loot('router', [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:custom_name']}])
@@ -190,11 +218,11 @@ cables = [f'{M}{c}_ethernet_cable' for c in COLORS]
 put(f'{D}/tags/item/ethernet_cables.json', {'values': cables})
 put(f'{D}/tags/block/ethernet_cables.json', {'values': cables})
 put(f'{D}/tags/block/network_devices.json', {'values': ['#computercraft:computer', '#computercraft:turtle']})
-put(f'{R}/data/minecraft/tags/block/mineable/pickaxe.json', {'values': [M + 'router', M + 'switch', M + 'access_point']})
+put(f'{R}/data/minecraft/tags/block/mineable/pickaxe.json', {'values': [M + 'router', M + 'switch', M + 'access_point', {'id': M + 'ae2_gateway', 'required': False}]})
 put(f'{A}/lang/en_us.json', lang)
 
-sheet = Image.new('RGB', (16 * 12 * 7, 16 * 12), (140, 140, 140))
-for i, (n, f) in enumerate([('switch_front', 0), ('switch_front_1', 0), ('switch_front_5', 2), ('switch_front_8', 0), ('router_front_2', 0), ('access_point_on', 4)]):
+sheet = Image.new('RGB', (16 * 12 * 9, 16 * 12), (140, 140, 140))
+for i, (n, f) in enumerate([('switch_front', 0), ('switch_front_1', 0), ('switch_front_5', 2), ('switch_front_8', 0), ('router_front_2', 0), ('access_point_on', 4), ('ae2_gateway_front', 0), ('ae2_gateway_front_on', 0)]):
     im = Image.open(f'{A}/textures/block/{n}.png').crop((0, 16 * f, 16, 16 * f + 16)).resize((184, 184), 0); sheet.paste(im, (i * 192 + 4, 4))
-im = Image.open(f'{A}/textures/item/wifi_card.png').resize((184, 184), 0); sheet.paste(im, (6 * 192 + 4, 4), im)
+im = Image.open(f'{A}/textures/item/wifi_card.png').resize((184, 184), 0); sheet.paste(im, (8 * 192 + 4, 4), im)
 os.makedirs('build', exist_ok=True); sheet.save('build/textures.png')

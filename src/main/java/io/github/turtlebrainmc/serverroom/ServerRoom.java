@@ -4,8 +4,10 @@ import com.mojang.logging.LogUtils;
 import dan200.computercraft.api.ComputerCraftAPI;
 import io.github.turtlebrainmc.serverroom.net.NetApi;
 import io.github.turtlebrainmc.serverroom.net.NetworkManager;
+import io.github.turtlebrainmc.serverroom.ae2.Ae2Module;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -20,6 +22,7 @@ public final class ServerRoom {
 
     public ServerRoom(IEventBus modBus, ModContainer container) {
         Registry.register(modBus);
+        if (ModList.get().isLoaded("ae2")) Ae2Module.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         modBus.addListener((FMLCommonSetupEvent event) ->
             event.enqueueWork(() -> ComputerCraftAPI.registerAPIFactory(NetApi::new)));

@@ -49,9 +49,13 @@ public final class RouterBlockEntity extends BlockEntity {
         return networkId;
     }
 
+    public boolean isOwner(UUID player) {
+        return owner != null && owner.equals(player);
+    }
+
     /** Whether a turtle or pocket computer may join over WiFi. */
     public boolean allows(UUID player, int computerId) {
-        return owner != null && owner.equals(player) || guests.contains(computerId);
+        return isOwner(player) || guests.contains(computerId);
     }
 
     public boolean hasPassword() {

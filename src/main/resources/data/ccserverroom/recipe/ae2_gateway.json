@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PIP",
+    " S "
+  ],
+  "key": {
+    "P": {
+      "item": "ae2:engineering_processor"
+    },
+    "I": {
+      "item": "ae2:interface"
+    },
+    "S": {
+      "item": "ccserverroom:switch"
+    }
+  },
+  "result": {
+    "id": "ccserverroom:ae2_gateway",
+    "count": 1
+  }
+}

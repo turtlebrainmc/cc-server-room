@@ -2,6 +2,7 @@ package io.github.turtlebrainmc.serverroom.net;
 
 import io.github.turtlebrainmc.serverroom.Config;
 import io.github.turtlebrainmc.serverroom.block.AccessPointBlock;
+import io.github.turtlebrainmc.serverroom.block.AttachmentBlock;
 import io.github.turtlebrainmc.serverroom.block.NetworkBlock;
 import io.github.turtlebrainmc.serverroom.block.RouterBlockEntity;
 import io.github.turtlebrainmc.serverroom.block.SwitchBlock;
@@ -102,6 +103,7 @@ public final class NetworkManager {
             var state = level.getBlockState(pos);
             cache.put(pos, network);
             if (state.getBlock() instanceof SwitchBlock) switches.add(pos);
+            if (state.getBlock() instanceof AttachmentBlock) network.attachments.add(pos);
             if (state.getBlock() instanceof AccessPointBlock) network.accessPoints.add(pos);
             if (level.getBlockEntity(pos) instanceof RouterBlockEntity router) network.routers.add(router);
             for (var side : Direction.values()) {
@@ -120,11 +122,11 @@ public final class NetworkManager {
         for (var router : network.routers) network.gear.put(router.getBlockPos(), Config.ROUTER_PORTS.get());
         findNearestGear(network);
 
-        // Access points pick ports before computers, so adding a computer never knocks out the WiFi.
+        // Attachments pick ports before computers, so adding a computer never knocks out the WiFi or storage.
         network.freePorts = new LinkedHashMap<>(network.gear);
-        for (var pos : network.accessPoints) {
+        for (var pos : network.attachments) {
             var port = takePort(network.nearest.get(pos), network.freePorts);
-            if (port != null) network.accessPointPorts.put(pos, port);
+            if (port != null) network.attachmentPorts.put(pos, port);
         }
         return network;
     }
@@ -278,6 +280,11 @@ public final class NetworkManager {
             }
             var signal = signals.get(api);
             var port = signal > 0 ? null : takePort(nearestTo(network, api.position()), free);
+            if (signal == 0 && port == null) {
+                // Every port is taken, but a turtle with a WiFi card can still use that.
+                var wifi = bestWifi(api);
+                if (wifi != null && wifi.network == network) signal = wifi.signal;
+            }
             devices.add(new Network.Device(api, name, port, signal));
         }
         return devices;

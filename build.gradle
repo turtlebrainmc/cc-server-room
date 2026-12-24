@@ -13,6 +13,7 @@ repositories {
         url = 'https://maven.squiddev.cc'
         content { includeGroup 'cc.tweaked' }
     }
+    mavenCentral()
 }
 
 sourceSets { gametest { compileClasspath += main.output; runtimeClasspath += main.output } }
@@ -47,11 +48,16 @@ dependencies {
     compileOnly "cc.tweaked:cc-tweaked-1.21.1-core-api:$cc_version"
     compileOnly "cc.tweaked:cc-tweaked-1.21.1-forge-api:$cc_version"
     runtimeOnly "cc.tweaked:cc-tweaked-1.21.1-forge:$cc_version"
+    // AE2 is optional. Run the tests with -PnoAe2 to check that the mod works without it.
+    compileOnly "org.appliedenergistics:appliedenergistics2:$ae2_version"
+    if (!project.hasProperty('noAe2')) runtimeOnly "org.appliedenergistics:appliedenergistics2:$ae2_version"
 }
 configurations {
     gametestCompileOnly.extendsFrom compileOnly
     gametestRuntimeOnly.extendsFrom runtimeOnly
 }
+
+if (project.hasProperty('noAe2')) sourceSets.gametest.java.exclude '**/Ae2Tests.java'
 
 processResources {
     inputs.property 'version', version

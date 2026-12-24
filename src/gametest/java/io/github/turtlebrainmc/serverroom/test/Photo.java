@@ -101,6 +101,11 @@ public final class Photo {
         card.putString("id", "ccserverroom:wifi_card"); tag.put("LeftUpgrade", card);
         level.getBlockEntity(new BlockPos(-2, y, 1)).loadWithComponents(tag, level.registryAccess());
         level.sendBlockUpdated(new BlockPos(-2, y, 1), level.getBlockState(new BlockPos(-2, y, 1)), level.getBlockState(new BlockPos(-2, y, 1)), 3);
+        java.util.function.Function<String, Block> ae = n -> BuiltInRegistries.BLOCK.get(ResourceLocation.parse("ae2:" + n));
+        level.setBlockAndUpdate(new BlockPos(2, y, 1), io.github.turtlebrainmc.serverroom.ae2.Ae2Module.GATEWAY.get().defaultBlockState()
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH).setValue(BlockStateProperties.LIT, true));
+        level.setBlockAndUpdate(new BlockPos(2, y + 1, 1), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        put.accept(new BlockPos(3, y, 1), ae.apply("drive"));
         for (var p : server.getPlayerList().getPlayers()) p.teleportTo(level, 0.5, y + 0.4, 4.4, 180, 6);
     }
 

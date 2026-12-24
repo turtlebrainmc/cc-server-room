@@ -10,7 +10,7 @@ displayName = "CC: Server Room"
 authors = "Turtle Brain"
 credits = "Written with help from Claude"
 description = '''
-Real networking for ComputerCraft: routers, switches and Ethernet cable.
+Real networking for ComputerCraft: routers, switches, WiFi and AE2 storage access.
 An add-on for CC: Tweaked.
 '''
 
@@ -32,5 +32,12 @@ side = "BOTH"
 modId = "computercraft"
 type = "required"
 versionRange = "[1.113.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.ccserverroom]]
+modId = "ae2"
+type = "optional"
+versionRange = "[19.2,)"
 ordering = "AFTER"
 side = "BOTH"
