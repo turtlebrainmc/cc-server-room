@@ -6,6 +6,10 @@ Real networking for ComputerCraft. Wire computers and turtles together with rout
 
 Needs Minecraft 1.21.1, NeoForge 21.1 or newer, and CC: Tweaked 1.113.1 or newer. Install it on both the server and every player's game.
 
+## Download
+
+[Download cc-server-room-1.21.1-0.1.0.jar](https://github.com/turtlebrainmc/cc-server-room/raw/main/downloads/cc-server-room-1.21.1-0.1.0.jar) and put it in your `mods` folder. This is an early test version, so back up any world you care about.
+
 ## Build a network
 
 1. Place one **router**. Each network needs exactly one.
