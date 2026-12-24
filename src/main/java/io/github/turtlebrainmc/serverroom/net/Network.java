@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 
 /** A snapshot of one connected group of cables, switches and routers. */
 public final class Network {
@@ -19,6 +20,12 @@ public final class Network {
     final Map<BlockPos, Integer> gear = new LinkedHashMap<>();
     /** The closest switch or router to each block, counted along the cable. */
     final Map<BlockPos, Nearest> nearest = new HashMap<>();
+    /** Every access point on the network, in a fixed order. */
+    final TreeSet<BlockPos> accessPoints = new TreeSet<>();
+    /** The switch or router each access point is plugged into. One that is missing here found no free port. */
+    final Map<BlockPos, BlockPos> accessPointPorts = new HashMap<>();
+    /** Ports left for computers after the access points took theirs. */
+    Map<BlockPos, Integer> freePorts = Map.of();
     boolean tooBig;
     final long builtAt;
 
@@ -28,10 +35,13 @@ public final class Network {
 
     record Nearest(BlockPos gear, int distance) {}
 
-    /** @param port the switch or router this device is plugged into, or null when every port is taken */
-    record Device(NetApi api, String name, BlockPos port) {
-        boolean hasPort() {
-            return port != null;
+    /**
+     * @param port   the switch or router a wired device is plugged into, or null when every port is taken
+     * @param signal WiFi strength from 1 to 100, or 0 for a wired device
+     */
+    record Device(NetApi api, String name, BlockPos port, int signal) {
+        boolean online() {
+            return port != null || signal > 0;
         }
     }
 
@@ -51,18 +61,34 @@ public final class Network {
         return routers.size() == 1 ? routers.getFirst().networkName() : null;
     }
 
+    RouterBlockEntity router() {
+        return routers.size() == 1 ? routers.getFirst() : null;
+    }
+
+    /** Whether an access point is up and handing out WiFi. */
+    public boolean serves(BlockPos accessPoint) {
+        return problem() == null && accessPointPorts.containsKey(accessPoint);
+    }
+
     public int ports() {
         return gear.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    /** How many devices are plugged into one switch or router. */
+    int portsUsed() {
+        var used = accessPointPorts.size();
+        for (var device : devices()) if (device.port != null) used++;
+        return used;
+    }
+
+    /** How many computers and access points are plugged into one switch or router. */
     public int portsUsedAt(BlockPos pos) {
         var used = 0;
+        for (var port : accessPointPorts.values()) if (port.equals(pos)) used++;
         for (var device : devices()) if (pos.equals(device.port)) used++;
         return used;
     }
 
-    /** Everything plugged in. The oldest computers (lowest ID) get the ports when there are not enough. */
+    /** Every computer on the network. The oldest computers (lowest ID) get the ports when there are not enough. */
     List<Device> devices() {
         var now = manager.time();
         if (devices == null || devicesAt != now) {
@@ -73,6 +99,9 @@ public final class Network {
     }
 
     Device find(NetApi api) {
+        for (var device : devices()) if (device.api == api) return device;
+        // It may have arrived after this tick's list was made, like a turtle that just moved, so look again.
+        devices = null;
         for (var device : devices()) if (device.api == api) return device;
         return null;
     }
@@ -86,13 +115,18 @@ public final class Network {
         }
         var all = devices();
         lines.add(Component.translatable("message.ccserverroom.online", name()).withStyle(ChatFormatting.GREEN));
-        lines.add(Component.translatable("message.ccserverroom.ports", Math.min(all.size(), ports()), ports()));
-        if (gear.size() > 1) {
-            lines.add(Component.translatable("message.ccserverroom.ports_here", portsUsedAt(clicked), gear.getOrDefault(clicked, 0)));
+        lines.add(Component.translatable("message.ccserverroom.ports", portsUsed(), ports()));
+        if (accessPoints.contains(clicked)) {
+            lines.add(serves(clicked)
+                ? Component.translatable("message.ccserverroom.range", Config.WIFI_RANGE.get())
+                : Component.translatable("message.ccserverroom.ap_no_port").withStyle(ChatFormatting.YELLOW));
+        } else if (gear.size() > 1 && gear.containsKey(clicked)) {
+            lines.add(Component.translatable("message.ccserverroom.ports_here", portsUsedAt(clicked), gear.get(clicked)));
         }
+        if (!accessPoints.isEmpty()) lines.add(Component.translatable("message.ccserverroom.access_points", accessPointPorts.size()));
         for (var device : all) {
-            lines.add(device.hasPort()
-                ? Component.literal(" - " + device.name)
+            lines.add(device.signal > 0 ? Component.translatable("message.ccserverroom.wifi_device", device.name, device.signal)
+                : device.port != null ? Component.literal(" - " + device.name)
                 : Component.translatable("message.ccserverroom.no_port", device.name).withStyle(ChatFormatting.YELLOW));
         }
         return lines;

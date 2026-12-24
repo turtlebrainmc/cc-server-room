@@ -62,6 +62,28 @@ for name, (fn, ports) in GEAR.items():
         for f in range(8): strip.paste(fn(f, used), (0, 16 * f))
         save(strip, f'block/{name}_front_{used}')
         put(f'{A}/textures/block/{name}_front_{used}.png.mcmeta', {'animation': {'frametime': 3}})
+# Access point: a light panel with three arcs that ripple outward.
+def arcs(d, cx, cy, frame, on, off):
+    for i, pts in enumerate(([(0, 0)], [(-2, -1), (-1, -2), (0, -2), (1, -2), (2, -1)], [(-4, -2), (-3, -3), (-2, -4), (-1, -4), (0, -4), (1, -4), (2, -4), (3, -3), (4, -2)])):
+        color = off if frame is None else on if (frame - i) % 8 < 5 else tuple((a + b) // 2 for a, b in zip(on, off))
+        for x, y in pts: d.point((cx + x, cy + y), fill=color)
+def panel(frame):
+    im = Image.new('RGBA', (16, 16), (222, 226, 232, 255)); d = ImageDraw.Draw(im)
+    d.rectangle([3, 3, 12, 12], outline=(190, 196, 206, 255)); d.line([(4, 3), (12, 3)], fill=(244, 246, 250, 255))
+    arcs(d, 7, 9, frame, (40, 150, 235, 255), (176, 182, 192, 255))
+    d.line([(6, 11), (8, 11)], fill=(176, 182, 192, 255) if frame is None else (60, 205, 110, 255))
+    return im
+save(panel(None), 'block/access_point')
+strip = Image.new('RGBA', (16, 16 * 8))
+for f in range(8): strip.paste(panel(f), (0, 16 * f))
+save(strip, 'block/access_point_on'); put(f'{A}/textures/block/access_point_on.png.mcmeta', {'animation': {'frametime': 4}})
+edge = Image.new('RGBA', (16, 16), (204, 209, 217, 255)); ImageDraw.Draw(edge).line([(0, 13), (15, 13)], fill=(168, 174, 184, 255))
+save(edge, 'block/access_point_side')
+card = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(card)
+d.rectangle([2, 3, 13, 11], fill=(34, 112, 74, 255), outline=(20, 72, 48, 255))
+for x in range(4, 12, 2): d.line([(x, 12), (x, 13)], fill=(226, 182, 74, 255))
+arcs(d, 7, 9, 0, (236, 244, 250, 255), (236, 244, 250, 255))
+save(card, 'item/wifi_card')
 cable = Image.new('RGBA', (16, 16)); px = cable.load()
 for y in range(16):
     for x in range(16):
@@ -91,9 +113,47 @@ put(f'{A}/models/block/cable_core.json', {'parent': 'minecraft:block/block', 'te
 arm = box([6, 6, 0], [10, 10, 6], ['north', 'east', 'west', 'up', 'down'])
 put(f'{A}/models/block/cable_arm.json', {'parent': 'minecraft:block/block', 'textures': T, 'elements': [arm]})
 ROT = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
+SURF = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}, 'east': {'x': 90, 'y': 90}}
+def panel_model(tex, turn):
+    f = {s: {'texture': '#side', 'uv': [3, 13, 13, 16]} for s in ('north', 'south', 'east', 'west')}
+    front = {'texture': '#front', 'uv': [3, 3, 13, 13], **({'rotation': turn} if turn else {})}
+    return {'parent': 'minecraft:block/block', 'textures': {'particle': M + 'block/access_point_side', 'side': M + 'block/access_point_side', 'front': M + tex},
+            'elements': [{'from': [3, 0, 3], 'to': [13, 3, 13], 'faces': {**f, 'up': front, 'down': {'texture': '#side', 'uv': [3, 3, 13, 13]}}}]}
+for on in ('', '_on'):
+    put(f'{A}/models/block/access_point{on}.json', panel_model('block/access_point' + on, 0))
+    put(f'{A}/models/block/access_point_wall{on}.json', panel_model('block/access_point' + on, 180))
+# Cable from the side bends down into the edge of the panel, so it never covers the front.
+def spin(p, side):
+    x, y, z = p
+    return {'north': [x, y, z], 'south': [16 - x, y, 16 - z], 'east': [16 - z, y, x], 'west': [z, y, 16 - x]}[side]
+def bent(side):
+    out = []
+    for a, b in (([6, 6, 0], [10, 10, 3]), ([6, 0, 0], [10, 6, 3])):
+        a, b = spin(a, side), spin(b, side)
+        out.append(box([min(u, v) for u, v in zip(a, b)], [max(u, v) for u, v in zip(a, b)], ALL))
+    return out
+for side in ('north', 'south', 'east', 'west'):
+    put(f'{A}/models/block/access_point_cable_{side}.json', {'parent': 'minecraft:block/block', 'textures': T, 'elements': bent(side)})
+put(f'{A}/models/block/access_point_cable_up.json', {'parent': 'minecraft:block/block', 'textures': T, 'elements': [box([6, 3, 6], [10, 16, 10], ALL)]})
+def turned(side, r):
+    """Where a side of the upright model ends up after a blockstate rotation."""
+    for _ in range(r.get('x', 0) // 90): side = {'up': 'north', 'north': 'down', 'down': 'south', 'south': 'up'}.get(side, side)
+    for _ in range(r.get('y', 0) // 90): side = {'north': 'east', 'east': 'south', 'south': 'west', 'west': 'north'}.get(side, side)
+    return side
+put(f'{A}/models/item/access_point.json', {'parent': M + 'block/access_point_on', 'display': {'gui': {'rotation': [60, 45, 0], 'translation': [0, 4, 0], 'scale': [1, 1, 1]}}})
+put(f'{A}/models/item/wifi_card.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': M + 'item/wifi_card'}})
+put(f'{A}/blockstates/access_point.json', {'multipart':
+    [{'when': {'facing': f, 'lit': l}, 'apply': {'model': M + 'block/access_point' + ('' if f in ('up', 'down') else '_wall') + ('_on' if l == 'true' else ''), **r}}
+     for f, r in SURF.items() for l in ('false', 'true')]
+    + [{'when': {'facing': f, turned(s, r): 'true'}, 'apply': {'model': f'{M}block/access_point_cable_{s}', **r}}
+       for f, r in SURF.items() for s in ('up', 'north', 'south', 'east', 'west')]})
 put(f'{A}/models/item/cable.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': M + 'item/cable', 'layer1': M + 'item/cable_plug'}})
 
 lang = {'itemGroup.ccserverroom': 'CC: Server Room', 'block.ccserverroom.router': 'Router', 'block.ccserverroom.switch': 'Switch',
+        'block.ccserverroom.access_point': 'Access Point', 'item.ccserverroom.wifi_card': 'WiFi Card',
+        'upgrade.ccserverroom.wifi_card.adjective': 'WiFi', 'message.ccserverroom.range': 'WiFi range: %s blocks',
+        'message.ccserverroom.ap_no_port': 'This access point has no free port. Add a switch.',
+        'message.ccserverroom.access_points': 'Access points: %s', 'message.ccserverroom.wifi_device': ' - %s (WiFi %s%%)',
         'message.ccserverroom.offline': 'Offline: %s', 'message.ccserverroom.online': 'Online: %s',
         'message.ccserverroom.ports': 'Ports used: %s of %s', 'message.ccserverroom.ports_here': 'Ports used on this one: %s of %s', 'message.ccserverroom.no_port': ' - %s (no free port, add a switch)'}
 
@@ -119,15 +179,22 @@ CABLE = tag(M + 'ethernet_cables')
 recipe('switch', ['ICI', 'CRC', 'ICI'], {'I': tag('c:ingots/iron'), 'C': CABLE, 'R': tag('c:dusts/redstone')})
 recipe('router', ['IGI', 'CPC', 'IGI'], {'I': tag('c:ingots/iron'), 'G': tag('c:ingots/gold'), 'C': CABLE, 'P': tag('computercraft:computer')})
 loot('switch')
+MODEM = [item('computercraft:wireless_modem_normal'), item('computercraft:wireless_modem_advanced')]
+recipe('access_point', ['IMI', 'ICI'], {'I': tag('c:ingots/iron'), 'M': MODEM, 'C': CABLE})
+recipe('wifi_card', ['MGC'], {'M': MODEM, 'G': tag('c:ingots/gold'), 'C': CABLE})
+loot('access_point')
+for kind in ('turtle', 'pocket'):
+    put(f'{D}/computercraft/{kind}_upgrade/wifi_card.json', {'type': M + 'wifi_card', 'item': M + 'wifi_card'})
 loot('router', [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:custom_name']}])
 cables = [f'{M}{c}_ethernet_cable' for c in COLORS]
 put(f'{D}/tags/item/ethernet_cables.json', {'values': cables})
 put(f'{D}/tags/block/ethernet_cables.json', {'values': cables})
 put(f'{D}/tags/block/network_devices.json', {'values': ['#computercraft:computer', '#computercraft:turtle']})
-put(f'{R}/data/minecraft/tags/block/mineable/pickaxe.json', {'values': [M + 'router', M + 'switch']})
+put(f'{R}/data/minecraft/tags/block/mineable/pickaxe.json', {'values': [M + 'router', M + 'switch', M + 'access_point']})
 put(f'{A}/lang/en_us.json', lang)
 
-sheet = Image.new('RGB', (16 * 12 * 5, 16 * 12), (140, 140, 140))
-for i, (n, f) in enumerate([('switch_front', 0), ('switch_front_1', 0), ('switch_front_5', 2), ('switch_front_8', 0), ('router_front_2', 0)]):
+sheet = Image.new('RGB', (16 * 12 * 7, 16 * 12), (140, 140, 140))
+for i, (n, f) in enumerate([('switch_front', 0), ('switch_front_1', 0), ('switch_front_5', 2), ('switch_front_8', 0), ('router_front_2', 0), ('access_point_on', 4)]):
     im = Image.open(f'{A}/textures/block/{n}.png').crop((0, 16 * f, 16, 16 * f + 16)).resize((184, 184), 0); sheet.paste(im, (i * 192 + 4, 4))
+im = Image.open(f'{A}/textures/item/wifi_card.png').resize((184, 184), 0); sheet.paste(im, (6 * 192 + 4, 4), im)
 os.makedirs('build', exist_ok=True); sheet.save('build/textures.png')

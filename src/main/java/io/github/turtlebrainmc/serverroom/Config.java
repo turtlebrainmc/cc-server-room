@@ -9,6 +9,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue MAX_BLOCKS;
     public static final ModConfigSpec.IntValue MESSAGES_PER_SECOND;
     public static final ModConfigSpec.IntValue MAX_MESSAGE_SIZE;
+    public static final ModConfigSpec.IntValue WIFI_RANGE;
+    public static final ModConfigSpec.IntValue WIFI_WALL_PENALTY;
     static final ModConfigSpec SPEC;
 
     static {
@@ -23,6 +25,10 @@ public final class Config {
             .defineInRange("messagesPerSecond", 20, 1, 1000);
         MAX_MESSAGE_SIZE = b.comment("The largest message, in characters. A number or true/false counts as 8.")
             .defineInRange("maxMessageSize", 16384, 64, 1048576);
+        WIFI_RANGE = b.comment("How many blocks an access point reaches.")
+            .defineInRange("wifiRange", 64, 1, 512);
+        WIFI_WALL_PENALTY = b.comment("Realistic walls: blocks of range lost for each solid block in the way. 0 turns this off.")
+            .defineInRange("wifiWallPenalty", 0, 0, 512);
         SPEC = b.build();
     }
 

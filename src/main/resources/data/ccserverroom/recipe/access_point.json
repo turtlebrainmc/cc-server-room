@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "IMI",
+    "ICI"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "M": [
+      {
+        "item": "computercraft:wireless_modem_normal"
+      },
+      {
+        "item": "computercraft:wireless_modem_advanced"
+      }
+    ],
+    "C": {
+      "tag": "ccserverroom:ethernet_cables"
+    }
+  },
+  "result": {
+    "id": "ccserverroom:access_point",
+    "count": 1
+  }
+}

@@ -1,6 +1,7 @@
 {
   "values": [
     "ccserverroom:router",
-    "ccserverroom:switch"
+    "ccserverroom:switch",
+    "ccserverroom:access_point"
   ]
 }

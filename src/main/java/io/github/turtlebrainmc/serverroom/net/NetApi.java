@@ -7,9 +7,12 @@ import dan200.computercraft.api.lua.ILuaAPI;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
+import dan200.computercraft.api.turtle.TurtleSide;
 import io.github.turtlebrainmc.serverroom.Config;
+import io.github.turtlebrainmc.serverroom.upgrade.WifiCards;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -27,6 +31,7 @@ public final class NetApi implements ILuaAPI {
     private final IComputerSystem computer;
     private final AtomicInteger nextTimer = new AtomicInteger();
     private final Map<Integer, Integer> timers = new ConcurrentHashMap<>();
+    private volatile UUID preferredNetwork;
     private long sendWindow;
     private int sentInWindow;
 
@@ -70,9 +75,31 @@ public final class NetApi implements ILuaAPI {
         return computer.getPosition();
     }
 
-    /** Pocket computers have no Ethernet port. They will join over WiFi. */
+    /** Pocket computers have no Ethernet port, so they need WiFi. */
     boolean canPlugIn() {
         return computer.getComponent(ComputerComponents.POCKET) == null;
+    }
+
+    boolean hasWifi() {
+        var turtle = computer.getComponent(ComputerComponents.TURTLE);
+        if (turtle != null) {
+            return turtle.getUpgrade(TurtleSide.LEFT) instanceof WifiCards.Turtle
+                || turtle.getUpgrade(TurtleSide.RIGHT) instanceof WifiCards.Turtle;
+        }
+        var pocket = computer.getComponent(ComputerComponents.POCKET);
+        return pocket != null && pocket.getUpgrade() != null && pocket.getUpgrade().upgrade() instanceof WifiCards.Pocket;
+    }
+
+    /** Who placed this turtle or is holding this pocket computer, or null when nobody is. */
+    UUID owner() {
+        var turtle = computer.getComponent(ComputerComponents.TURTLE);
+        if (turtle != null) return turtle.getOwningPlayer() != null ? turtle.getOwningPlayer().getId() : null;
+        var pocket = computer.getComponent(ComputerComponents.POCKET);
+        return pocket != null && pocket.getEntity() instanceof Player player ? player.getUUID() : null;
+    }
+
+    UUID preferredNetwork() {
+        return preferredNetwork;
     }
 
     private boolean isTurtle() {
@@ -88,14 +115,22 @@ public final class NetApi implements ILuaAPI {
     private record Link(Network network, Network.Device self, String problem) {}
 
     private Link link() {
-        if (!canPlugIn()) return new Link(null, null, "pocket computers need WiFi, which is not in this version yet");
-        var network = NetworkManager.of(level()).networkFor(this);
-        if (network == null) return new Link(null, null, "not plugged into a network");
+        var manager = NetworkManager.of(level());
+        var connection = manager.connectionFor(this);
+        if (connection == null) return new Link(null, null, whyNotConnected(manager));
+        var network = connection.network();
         if (network.problem() != null) return new Link(network, null, network.problem());
         var self = network.find(this);
         if (self == null) return new Link(network, null, "still connecting");
-        if (!self.hasPort()) return new Link(network, self, "no free port, add a switch");
+        if (!self.online()) return new Link(network, self, "no free port, add a switch");
         return new Link(network, self, null);
+    }
+
+    private String whyNotConnected(NetworkManager manager) {
+        if (!hasWifi()) return canPlugIn() ? "not plugged into a network" : "needs a WiFi card";
+        var inRange = manager.scan(this);
+        return inRange.isEmpty() ? "out of WiFi range"
+            : "WiFi network \"" + inRange.iterator().next().network().name() + "\" needs a password, use net.join";
     }
 
     private static Object[] fail(String reason) {
@@ -125,7 +160,7 @@ public final class NetApi implements ILuaAPI {
         var to = findTarget(link.network, target);
         if (to == null) return fail("no device called " + (target instanceof Number n ? n.longValue() : target));
         if (to.api() == this) return fail("that is this computer");
-        if (!to.hasPort()) return fail(to.name() + " has no free port");
+        if (!to.online()) return fail(to.name() + " has no free port");
         var limited = overRateLimit();
         if (limited != null) return fail(limited);
 
@@ -154,7 +189,7 @@ public final class NetApi implements ILuaAPI {
 
         var count = 0;
         for (var device : link.network.devices()) {
-            if (device.api() == this || !device.hasPort()) continue;
+            if (device.api() == this || !device.online()) continue;
             device.api().computer.queueEvent("net_message", link.self.name(), message);
             count++;
         }
@@ -183,15 +218,15 @@ public final class NetApi implements ILuaAPI {
         });
     }
 
-    /** net.devices(): a list of { name, id, turtle, me }, or nil and why it failed. */
+    /** net.devices(): a list of { name, id, turtle, wifi, me }, or nil and why it failed. */
     @LuaFunction(mainThread = true)
     public final Object[] devices() {
         var link = link();
         if (link.problem != null) return fail(link.problem);
         List<Map<String, Object>> out = new ArrayList<>();
         for (var device : link.network.devices()) {
-            if (!device.hasPort()) continue;
-            out.add(Map.of("name", device.name(), "id", device.api().id(),
+            if (!device.online()) continue;
+            out.add(Map.of("wifi", device.signal() > 0, "name", device.name(), "id", device.api().id(),
                 "turtle", device.api().isTurtle(), "me", device.api() == this));
         }
         return new Object[]{ out };
@@ -211,13 +246,75 @@ public final class NetApi implements ILuaAPI {
         var out = new HashMap<String, Object>();
         out.put("online", link.problem == null);
         if (link.problem != null) out.put("problem", link.problem);
-        if (link.self != null) out.put("name", link.self.name());
+        if (link.self != null) {
+            out.put("name", link.self.name());
+            out.put("wifi", link.self.signal() > 0);
+            if (link.self.signal() > 0) out.put("signal", link.self.signal());
+        }
         if (link.network != null && link.network.problem() == null) {
             out.put("network", link.network.name());
             out.put("ports", link.network.ports());
-            out.put("devices", Math.min(link.network.devices().size(), link.network.ports()));
+            out.put("portsUsed", link.network.portsUsed());
+            out.put("devices", link.network.devices().stream().filter(Network.Device::online).count());
         }
         return out;
+    }
+
+    /** net.signal(): WiFi strength from 1 to 100, or nil and why there is none. */
+    @LuaFunction(mainThread = true)
+    public final Object[] signal() {
+        var link = link();
+        if (link.problem != null) return fail(link.problem);
+        return link.self.signal() > 0 ? new Object[]{ link.self.signal() } : fail("connected by cable");
+    }
+
+    /** net.scan(): WiFi networks in range, strongest first, as { name, signal, locked }, or nil and why not. */
+    @LuaFunction(mainThread = true)
+    public final Object[] scan() {
+        if (!hasWifi()) return fail("needs a WiFi card");
+        var out = new ArrayList<Map<String, Object>>();
+        NetworkManager.of(level()).scan(this).stream()
+            .sorted((a, b) -> b.signal() - a.signal())
+            .forEach(c -> out.add(Map.of("name", c.network().name(), "signal", c.signal(),
+                "locked", !c.network().router().allows(owner(), id()))));
+        return new Object[]{ out };
+    }
+
+    /** net.join(network, [password]): true, or nil and why not. The router remembers this computer afterwards. */
+    @LuaFunction(mainThread = true)
+    public final Object[] join(String name, Optional<String> password) {
+        if (!hasWifi()) return fail("needs a WiFi card");
+        NetworkManager.Connection best = null;
+        for (var option : NetworkManager.of(level()).scan(this)) {
+            if (!option.network().name().equalsIgnoreCase(name.trim())) continue;
+            if (best == null || option.signal() > best.signal()) best = option;
+        }
+        if (best == null) return fail("no WiFi network called " + name + " in range");
+        var router = best.network().router();
+        if (!router.allows(owner(), id())) {
+            if (!router.hasPassword()) return fail("only the owner's devices can join until a password is set");
+            if (password.isEmpty()) return fail("needs a password");
+            // Counts against the message limit, so nobody can guess passwords quickly.
+            var limited = overRateLimit();
+            if (limited != null) return fail(limited);
+            if (!router.unlock(id(), password.get())) return fail("wrong password");
+        }
+        preferredNetwork = router.networkId();
+        return new Object[]{ true };
+    }
+
+    /**
+     * net.setPassword(password), or net.setPassword() to clear it: true, or nil and why not. Only works on a computer
+     * wired into the network. Changing it disconnects everyone who joined with the old one.
+     */
+    @LuaFunction(mainThread = true)
+    public final Object[] setPassword(Optional<String> password) {
+        var link = link();
+        if (link.problem != null) return fail(link.problem);
+        if (link.self.signal() > 0) return fail("use a computer that is plugged in by cable");
+        if (password.isPresent() && password.get().length() < 4) return fail("use at least 4 characters");
+        link.network.router().setPassword(password.orElse(null));
+        return new Object[]{ true };
     }
 
     private static Object checkMessage(IArguments args, int index) throws LuaException {

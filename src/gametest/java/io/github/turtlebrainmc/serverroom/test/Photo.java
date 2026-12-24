@@ -88,7 +88,20 @@ public final class Photo {
         level.setBlockAndUpdate(new BlockPos(-4, y, 0), turtle.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         for (var x : new int[]{2, 3}) put.accept(new BlockPos(x, y, 0), Registry.CABLES.get(DyeColor.BLUE).get());
         for (var x : new int[]{-2, -3}) put.accept(new BlockPos(x, y, 0), Registry.CABLES.get(DyeColor.ORANGE).get());
-        for (var p : server.getPlayerList().getPlayers()) p.teleportTo(level, 0.5, y + 0.2, 3.6, 180, 10);
+        for (var x = -2; x <= 2; x++) for (var h = 0; h < 4; h++) put.accept(new BlockPos(x * 1, y + h, -1), net.minecraft.world.level.block.Blocks.LIGHT_GRAY_CONCRETE);
+        var ap = Registry.ACCESS_POINT.get().defaultBlockState().setValue(io.github.turtlebrainmc.serverroom.block.AccessPointBlock.FACING, Direction.SOUTH);
+        var lit = io.github.turtlebrainmc.serverroom.block.AccessPointBlock.LIT;
+        level.setBlockAndUpdate(new BlockPos(0, y + 2, 0), ap.setValue(lit, true).setValue(net.minecraft.world.level.block.PipeBlock.DOWN, true));
+        level.setBlockAndUpdate(new BlockPos(2, y + 2, 0), ap.setValue(lit, false));
+        level.setBlockAndUpdate(new BlockPos(-2, y + 2, 0), ap.setValue(lit, true).setValue(net.minecraft.world.level.block.PipeBlock.WEST, true));
+        put.accept(new BlockPos(-3, y + 2, 0), Registry.CABLES.get(DyeColor.LIME).get());
+        level.setBlockAndUpdate(new BlockPos(3, y, 2), Registry.ACCESS_POINT.get().defaultBlockState().setValue(io.github.turtlebrainmc.serverroom.block.AccessPointBlock.FACING, Direction.UP).setValue(lit, true));
+        level.setBlockAndUpdate(new BlockPos(-2, y, 1), turtle.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        var tag = new net.minecraft.nbt.CompoundTag(); var card = new net.minecraft.nbt.CompoundTag();
+        card.putString("id", "ccserverroom:wifi_card"); tag.put("LeftUpgrade", card);
+        level.getBlockEntity(new BlockPos(-2, y, 1)).loadWithComponents(tag, level.registryAccess());
+        level.sendBlockUpdated(new BlockPos(-2, y, 1), level.getBlockState(new BlockPos(-2, y, 1)), level.getBlockState(new BlockPos(-2, y, 1)), 3);
+        for (var p : server.getPlayerList().getPlayers()) p.teleportTo(level, 0.5, y + 0.4, 4.4, 180, 6);
     }
 
     private static void gear(net.minecraft.server.level.ServerLevel level, BlockPos pos, GearBlock block, int ports, boolean lit) {

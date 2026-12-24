@@ -1,11 +1,13 @@
 package io.github.turtlebrainmc.serverroom.test;
 
 import io.github.turtlebrainmc.serverroom.Registry;
+import io.github.turtlebrainmc.serverroom.block.AccessPointBlock;
 import io.github.turtlebrainmc.serverroom.block.GearBlock;
 import io.github.turtlebrainmc.serverroom.block.RouterBlock;
 import io.github.turtlebrainmc.serverroom.block.RouterBlockEntity;
 import io.github.turtlebrainmc.serverroom.block.SwitchBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -28,6 +30,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Runs real ComputerCraft computers. Each writes its results to out.txt, which the test reads. */
@@ -57,6 +60,11 @@ public class NetworkTests {
     }
 
     private static int computer(GameTestHelper h, BlockPos pos, String type, String label, String lua, int fuel) {
+        return computer(h, pos, type, label, lua, fuel, null);
+    }
+
+    /** @param wifiOwner gives a turtle a WiFi card and this owner */
+    private static int computer(GameTestHelper h, BlockPos pos, String type, String label, String lua, int fuel, UUID wifiOwner) {
         var id = NEXT_ID.incrementAndGet();
         try {
             Files.createDirectories(file(h, id, "").toAbsolutePath());
@@ -72,6 +80,16 @@ public class NetworkTests {
         if (label != null) tag.putString("Label", label);
         tag.putBoolean("On", true);
         if (fuel > 0) tag.putInt("Fuel", fuel);
+        if (wifiOwner != null) {
+            var card = new CompoundTag();
+            card.putString("id", "ccserverroom:wifi_card");
+            tag.put("LeftUpgrade", card);
+            var owner = new CompoundTag();
+            owner.putLong("UpperId", wifiOwner.getMostSignificantBits());
+            owner.putLong("LowerId", wifiOwner.getLeastSignificantBits());
+            owner.putString("Name", "Tester");
+            tag.put("Owner", owner);
+        }
         h.getLevel().getBlockEntity(h.absolutePos(pos)).loadWithComponents(tag, h.getLevel().registryAccess());
         return id;
     }
@@ -287,6 +305,94 @@ public class NetworkTests {
         });
     }
 
+    private static void ownedRouter(GameTestHelper h, BlockPos pos, UUID owner, String name) {
+        h.setBlock(pos, Registry.ROUTER.get());
+        var router = h.getLevel().getBlockEntity(h.absolutePos(pos));
+        var tag = router.saveWithoutMetadata(h.getLevel().registryAccess());
+        tag.putUUID("Owner", owner);
+        tag.putString("OwnerName", name);
+        router.loadWithComponents(tag, h.getLevel().registryAccess());
+    }
+
+    private static void accessPoint(GameTestHelper h, BlockPos pos, Direction facing) {
+        h.setBlock(pos, Registry.ACCESS_POINT.get().defaultBlockState().setValue(AccessPointBlock.FACING, facing));
+    }
+
+    /** The owner's turtle joins by itself, talks to a wired computer, climbs out of range and comes back. */
+    @GameTest(template = "empty", timeoutTicks = 900, skyAccess = true)
+    public static void turtleUsesWifi(GameTestHelper h) {
+        var me = UUID.randomUUID();
+        ownedRouter(h, new BlockPos(1, 1, 1), me, "Tester");
+        accessPoint(h, new BlockPos(2, 1, 1), Direction.UP);
+        var base = computer(h, new BlockPos(0, 1, 1), "base", """
+            local from, msg = net.receive(20) out(from, msg)
+            for _, d in ipairs(net.devices()) do out(d.name, d.wifi) end
+            """);
+        var t = computer(h, new BlockPos(4, 1, 3), "turtle_normal", "scout", """
+            sleep(1)
+            local nets = net.scan() out(#nets, nets[1].name, nets[1].locked)
+            local s = net.status() out(s.online, s.wifi, s.signal, net.signal() == s.signal)
+            out(net.send("base", "over the air"))
+            for i = 1, 5 do assert(turtle.up()) end
+            out(net.send("base", "hi")) out(#net.scan())
+            for i = 1, 5 do turtle.down() end
+            out(net.status().online)
+            """, 100, me);
+        h.succeedWhen(() -> {
+            expect(h, t, "1|Tester's network|false", "true|true|43|true", "true", "nil|out of WiFi range", "0", "true");
+            expect(h, base, "scout|over the air", "base|false", "scout|true");
+            h.assertBlockProperty(new BlockPos(2, 1, 1), AccessPointBlock.LIT, true);
+            h.assertBlockProperty(new BlockPos(1, 1, 1), RouterBlock.PORTS, 2);
+        });
+    }
+
+    /** Someone else's turtle needs the password, and is dropped when it changes. */
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void strangersNeedThePassword(GameTestHelper h) {
+        ownedRouter(h, new BlockPos(1, 1, 1), UUID.randomUUID(), "Wolf");
+        accessPoint(h, new BlockPos(2, 1, 1), Direction.UP);
+        var base = computer(h, new BlockPos(0, 1, 1), "base", """
+            sleep(3)
+            out(net.setPassword("abc")) out(net.setPassword("den1234"))
+            while #net.devices() < 2 do sleep(0.1) end
+            sleep(1) out(net.setPassword("new password"))
+            """);
+        var t = computer(h, new BlockPos(3, 1, 2), "turtle_normal", "visitor", """
+            sleep(1)
+            out(net.send("base", 1)) out(net.join("Wolf's network", "den1234"))
+            out(net.scan()[1].locked)
+            sleep(3)
+            out(net.join("wolf's network")) out(net.join("Wolf's network", "guess"))
+            out(net.join("Nope", "den1234"))
+            out(net.join("Wolf's network", "den1234")) out(net.status().online, net.setPassword("mine now"))
+            while net.status().online do sleep(0.1) end
+            out("dropped")
+            """, 0, UUID.randomUUID());
+        h.succeedWhen(() -> {
+            expect(h, t, "nil|WiFi network \"Wolf's network\" needs a password, use net.join",
+                "nil|only the owner's devices can join until a password is set", "true",
+                "nil|needs a password", "nil|wrong password", "nil|no WiFi network called Nope in range",
+                "true", "true|nil|use a computer that is plugged in by cable", "dropped");
+            expect(h, base, "nil|use at least 4 characters", "true", "true");
+        });
+    }
+
+    /** Cable reaches an access point through the wall behind it, and one with no free port stays dark. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void accessPointWiring(GameTestHelper h) {
+        h.setBlock(new BlockPos(1, 1, 1), Registry.ROUTER.get());
+        row(h, DyeColor.GRAY, 2, 7);
+        for (var x = 2; x <= 7; x++) accessPoint(h, new BlockPos(x, 1, 2), Direction.SOUTH);
+        h.succeedWhen(() -> {
+            h.assertBlockProperty(new BlockPos(1, 1, 1), RouterBlock.PORTS, 4);
+            var lit = 0;
+            for (var x = 2; x <= 7; x++) if (h.getBlockState(new BlockPos(x, 1, 2)).getValue(AccessPointBlock.LIT)) lit++;
+            h.assertTrue(lit == 4, lit + " access points lit instead of 4");
+            h.assertBlockProperty(new BlockPos(3, 1, 1), PipeBlock.SOUTH, true);
+            h.assertBlockProperty(new BlockPos(3, 1, 2), PipeBlock.NORTH, false);
+        });
+    }
+
     @GameTest(template = "empty")
     public static void recipesAndNames(GameTestHelper h) {
         var level = h.getLevel();
@@ -299,6 +405,17 @@ public class NetworkTests {
         var redstone = new ItemStack(Items.REDSTONE);
         craft(h, 12, wire.getItem(), wool, wool, wool, copper, copper, copper, wool, wool, wool);
         craft(h, 1, Registry.SWITCH.asItem(), iron, wire, iron, wire, redstone, wire, iron, wire, iron);
+        var modem = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("computercraft:wireless_modem_normal")));
+        var none = ItemStack.EMPTY;
+        craft(h, 1, Registry.ACCESS_POINT.asItem(), iron, modem, iron, iron, wire, iron, none, none, none);
+        craft(h, 1, Registry.WIFI_CARD.get(), modem, gold, wire, none, none, none, none, none, none);
+        // CC: Tweaked's own recipe fits the card to a turtle and a pocket computer.
+        for (var type : new String[]{ "turtle_normal", "pocket_computer_normal" }) {
+            var host = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("computercraft:" + type)));
+            var card = Registry.WIFI_CARD.toStack();
+            craft(h, 1, host.getItem(), type.startsWith("turtle") ? new ItemStack[]{ host, card, none, none, none, none, none, none, none }
+                : new ItemStack[]{ card, none, none, host, none, none, none, none, none });
+        }
         craft(h, 1, Registry.ROUTER.asItem(), iron, gold, iron, wire, pc, wire, iron, gold, iron);
 
         // An anvil-renamed router keeps its name when placed, saved, loaded and broken.

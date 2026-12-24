@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "MGC"
+  ],
+  "key": {
+    "M": [
+      {
+        "item": "computercraft:wireless_modem_normal"
+      },
+      {
+        "item": "computercraft:wireless_modem_advanced"
+      }
+    ],
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "C": {
+      "tag": "ccserverroom:ethernet_cables"
+    }
+  },
+  "result": {
+    "id": "ccserverroom:wifi_card",
+    "count": 1
+  }
+}
