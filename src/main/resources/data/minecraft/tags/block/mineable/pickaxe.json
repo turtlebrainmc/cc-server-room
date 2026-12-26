@@ -3,6 +3,8 @@
     "ccserverroom:router",
     "ccserverroom:switch",
     "ccserverroom:access_point",
+    "ccserverroom:poe_switch",
+    "ccserverroom:smart_plug",
     {
       "id": "ccserverroom:ae2_gateway",
       "required": false

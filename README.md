@@ -2,13 +2,13 @@
 
 Real networking for ComputerCraft. Connect computers and turtles with routers, switches, Ethernet cable and WiFi, then talk by name with one line of Lua.
 
-**Early development.** Version 0.3.0 has wired networks, WiFi and AE2 storage access.
+**Early development.** Version 0.4.0 has wired networks, WiFi, AE2 storage access and power over Ethernet.
 
 Needs Minecraft 1.21.1, NeoForge 21.1 or newer, and CC: Tweaked 1.113.1 or newer. Applied Energistics 2 is optional and adds the AE2 gateway. Install it on both the server and every player's game.
 
 ## Download
 
-[Download cc-server-room-1.21.1-0.3.0.jar](https://github.com/turtlebrainmc/cc-server-room/raw/main/downloads/cc-server-room-1.21.1-0.3.0.jar) and put it in your `mods` folder. This is an early test version, so back up any world you care about.
+[Download cc-server-room-1.21.1-0.4.0.jar](https://github.com/turtlebrainmc/cc-server-room/raw/main/downloads/cc-server-room-1.21.1-0.4.0.jar) and put it in your `mods` folder. This is an early test version, so back up any world you care about.
 
 ## Build a network
 
@@ -37,6 +37,20 @@ Cables of different colors don't connect to each other. Every color connects to 
 Its crystal lights up when both sides are connected. Right-click it to see what's wrong if it stays dark. A turtle that touches the gateway can export straight into its own inventory.
 
 Computers on a cable and the owner's own turtles and pocket computers can use storage. Guests who joined WiFi with a password can only send messages.
+
+## Power machines with PoE
+
+1. Swap a switch for a **PoE switch**, or add one anywhere on the network. It does everything a switch does.
+2. Feed it power (FE) from any mod's generator or cable, into any side. The amber light means it has some stored.
+3. Click a **smart plug** onto a machine and run Ethernet cable to the plug.
+
+The plug passes power to the machine behind it. Its ring is green when it works, amber when something is wrong and grey when it's off. Right-click it to switch it on or off.
+
+- Each port sends up to 256 FE per tick, so big machines still need proper power cables.
+- A plug always takes a port on a PoE switch. Ordinary switches and routers send no power.
+- Turtles plugged into a PoE switch recharge by themselves, for 200 FE per block of movement.
+- Many machines hold power of their own, so one may keep running for a while after its plug turns off. `plug.signal` can help if the machine responds to redstone.
+- A plug names itself after its machine. Rename it from Lua or in an anvil.
 
 ## Lua commands
 
@@ -78,12 +92,33 @@ if turtle.getFuelLevel() < 100 then
 end
 ```
 
+Smart plugs add these. WiFi guests can't use them:
+
+| Command | Returns |
+| --- | --- |
+| `plug.list()` | a list of `{ name, machine, on, ok, problem, power, stored, capacity, signal }` |
+| `plug.get(name)` | the same table for one plug |
+| `plug.on(name)`, `plug.off(name)` | `true` |
+| `plug.power(name)` | FE per tick over the last second |
+| `plug.signal(name, true)` | `true`; the machine now also gets a redstone signal while the plug is on |
+| `plug.rename(name, newName)` | `true` |
+
+This runs a smelter only while there is iron to smelt:
+
+```lua
+while true do
+  if (ae.count("raw_iron") or 0) > 0 then plug.on("energized smelter") else plug.off("energized smelter") end
+  sleep(5)
+end
+```
+
 When something fails you get `nil` and a plain reason, such as `no free port, add a switch`. Messages can be text, numbers, true/false or tables. Each one also arrives as a `net_message` event with the sender and message.
 
 Like all ComputerCraft events, messages that arrive during `sleep` are lost. Use `parallel` to listen while doing other work.
 
 ## Changes
 
+- **0.4.0:** PoE switch, smart plug and the `plug` commands. Turtles recharge on a PoE switch. Fixed `ae.count` giving an old number right after moving items.
 - **0.3.0:** AE2 gateway and the `ae` commands. Turtles fall back to WiFi when a switch they touch is full.
 - **0.2.0:** WiFi: access point, WiFi card, passwords. Fixed a moment of "still connecting" after a turtle moves.
 - **0.1.1:** port lights show how many devices are plugged in, plus a blue connected light.
@@ -91,10 +126,10 @@ Like all ComputerCraft events, messages that arrive during `sleep` are lost. Use
 
 ## Settings
 
-`world/serverconfig/ccserverroom-server.toml` has WiFi range, an option for walls to block WiFi, ports per router and switch, network size, message size and messages per second.
+`world/serverconfig/ccserverroom-server.toml` has PoE power per port, the cost of turtle fuel, WiFi range, an option for walls to block WiFi, ports per router and switch, network size, message size and messages per second.
 
 ## Building
 
-`gradle build` makes the mod file in `build/libs`. `gradle runGameTestServer` runs the tests with real ComputerCraft computers and a real ME network. Add `-PnoAe2` to test without AE2. `python3 tools/make_assets.py` redraws the art and rewrites the recipes.
+`gradle build` makes the mod file in `build/libs`. `gradle runGameTestServer` runs the tests with real ComputerCraft computers and a real ME network. Add `-PnoAe2` to test without AE2, or `-PmekanismJar=/path/to/Mekanism.jar` to run a real Mekanism smelter from a plug. `python3 tools/make_assets.py` redraws the art and rewrites the recipes.
 
 Written with help from Claude. MIT license.

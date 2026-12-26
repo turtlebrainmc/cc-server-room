@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " T ",
+    "IEI",
+    " C "
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:redstone_torch"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "E": {
+      "tag": "ccserverroom:ethernet_cables"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "id": "ccserverroom:smart_plug",
+    "count": 2
+  }
+}

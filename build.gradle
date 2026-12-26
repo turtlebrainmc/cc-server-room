@@ -57,6 +57,9 @@ configurations {
     gametestRuntimeOnly.extendsFrom runtimeOnly
 }
 
+// Run the tests with -PmekanismJar=/path/to/Mekanism.jar to check smart plugs on a real machine from another mod.
+if (project.hasProperty('mekanismJar')) dependencies { gametestRuntimeOnly files(mekanismJar); gametestCompileOnly files(mekanismJar) }
+else sourceSets.gametest.java.exclude '**/MekanismTests.java'
 if (project.hasProperty('noAe2')) sourceSets.gametest.java.exclude '**/Ae2Tests.java'
 
 processResources {

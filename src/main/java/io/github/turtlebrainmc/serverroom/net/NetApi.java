@@ -7,6 +7,7 @@ import dan200.computercraft.api.lua.ILuaAPI;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
+import dan200.computercraft.api.turtle.ITurtleAccess;
 import dan200.computercraft.api.turtle.TurtleSide;
 import io.github.turtlebrainmc.serverroom.Config;
 import io.github.turtlebrainmc.serverroom.upgrade.WifiCards;
@@ -102,8 +103,13 @@ public final class NetApi implements ILuaAPI {
         return preferredNetwork;
     }
 
+    /** The turtle this runs on, or null on other computers. */
+    ITurtleAccess turtle() {
+        return computer.getComponent(ComputerComponents.TURTLE);
+    }
+
     private boolean isTurtle() {
-        return computer.getComponent(ComputerComponents.TURTLE) != null;
+        return turtle() != null;
     }
 
     String preferredName() {
@@ -119,14 +125,18 @@ public final class NetApi implements ILuaAPI {
         return null;
     }
 
-    /** The working network this computer may use storage on, or the reason it may not. */
+    /** The working network this computer has full use of, or the reason it does not. */
     public record Access(Network network, String problem) {}
 
-    /** Computers on a cable and the owner's own devices may use storage. Guests on WiFi may only send messages. */
-    public Access storageAccess() {
+    /**
+     * Computers on a cable and the owner's own devices may use storage and plugs. Guests on WiFi may only send messages.
+     *
+     * @param what what is being used, for the refusal
+     */
+    public Access fullAccess(String what) {
         var link = link();
         if (link.problem != null) return new Access(null, link.problem);
-        if (link.self.signal() > 0 && !link.network.router().isOwner(owner())) return new Access(null, "guests can't use storage");
+        if (link.self.signal() > 0 && !link.network.router().isOwner(owner())) return new Access(null, "guests can't use " + what);
         return new Access(link.network, null);
     }
 

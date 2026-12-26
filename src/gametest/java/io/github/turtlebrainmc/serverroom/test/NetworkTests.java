@@ -132,7 +132,7 @@ public class NetworkTests {
             out(net.send(from, "got it"))
             """);
         var a = computer(h, new BlockPos(0, 1, 1), "chopper", """
-            sleep(1)
+            while not net.status().online or #net.devices() < 2 do sleep(0.1) end
             out(net.send("BASE", { item = "coal", count = 16, nested = { "x", true } }))
             out(net.receive(10))
             local s = net.status()
@@ -190,7 +190,9 @@ public class NetworkTests {
             while not net.status().online do sleep(0.25) end
             out(net.send("pc1", "hi"))
             """));
-        h.runAfterDelay(120, () -> h.setBlock(new BlockPos(6, 1, 1), Registry.SWITCH.get()));
+        h.startSequence()
+            .thenWaitUntil(() -> h.assertTrue(fifth[0] != 0 && !output(h, fifth[0]).isEmpty(), "waiting for the first answer"))
+            .thenExecute(() -> h.setBlock(new BlockPos(6, 1, 1), Registry.SWITCH.get()));
         h.succeedWhen(() -> {
             h.assertTrue(fifth[0] != 0, "not placed yet");
             expect(h, fifth[0], "nil|no free port, add a switch", "true");
@@ -247,8 +249,11 @@ public class NetworkTests {
             while not net.status().online do sleep(0.1) end
             out(net.name())
             """);
-        h.runAfterDelay(80, () -> h.destroyBlock(new BlockPos(3, 1, 1)));
-        h.runAfterDelay(140, () -> h.setBlock(new BlockPos(3, 1, 1), cable(DyeColor.LIME)));
+        h.startSequence()
+            .thenWaitUntil(() -> h.assertTrue(output(h, a).size() >= 1, "waiting for the first answer"))
+            .thenExecute(() -> h.destroyBlock(new BlockPos(3, 1, 1)))
+            .thenWaitUntil(() -> h.assertTrue(output(h, a).size() >= 2, "waiting for the second answer"))
+            .thenExecute(() -> h.setBlock(new BlockPos(3, 1, 1), cable(DyeColor.LIME)));
         h.succeedWhen(() -> expect(h, a, "a", "nil|no router on this network", "a"));
     }
 
@@ -258,7 +263,7 @@ public class NetworkTests {
         var first = computer(h, new BlockPos(0, 1, 1), "twin", "local f, m = net.receive(10) out(f, m)");
         var second = new int[1];
         h.runAfterDelay(20, () -> second[0] = computer(h, new BlockPos(2, 1, 1), "twin",
-            "sleep(1) out(net.name()) out(net.broadcast('hey'))"));
+            "while not net.status().online or #net.devices() < 2 do sleep(0.1) end out(net.name()) out(net.broadcast('hey'))"));
         h.succeedWhen(() -> {
             h.assertTrue(second[0] != 0, "not placed yet");
             expect(h, second[0], "twin-" + second[0], "1");
@@ -282,7 +287,7 @@ public class NetworkTests {
         h.setBlock(new BlockPos(1, 1, 1), Registry.ROUTER.get());
         var b = computer(h, new BlockPos(0, 1, 1), "b", "net.receive()");
         var a = computer(h, new BlockPos(2, 1, 1), "a", """
-            sleep(1)
+            while not net.status().online or #net.devices() < 2 do sleep(0.1) end
             out(net.send(%d, "by id"))
             out(pcall(net.send, "b"))
             out(pcall(net.send, "b", ("x"):rep(20000)))
@@ -329,7 +334,7 @@ public class NetworkTests {
             for _, d in ipairs(net.devices()) do out(d.name, d.wifi) end
             """);
         var t = computer(h, new BlockPos(4, 1, 3), "turtle_normal", "scout", """
-            sleep(1)
+            while not net.status().online or #net.devices() < 2 do sleep(0.1) end
             local nets = net.scan() out(#nets, nets[1].name, nets[1].locked)
             local s = net.status() out(s.online, s.wifi, s.signal, net.signal() == s.signal)
             out(net.send("base", "over the air"))
@@ -361,7 +366,7 @@ public class NetworkTests {
             sleep(1)
             out(net.send("base", 1)) out(net.join("Wolf's network", "den1234"))
             out(net.scan()[1].locked)
-            sleep(3)
+            while select(2, net.join("Wolf's network")) ~= "needs a password" do sleep(0.1) end
             out(net.join("wolf's network")) out(net.join("Wolf's network", "guess"))
             out(net.join("Nope", "den1234"))
             out(net.join("Wolf's network", "den1234")) out(net.status().online, net.setPassword("mine now"))
@@ -405,6 +410,9 @@ public class NetworkTests {
         var redstone = new ItemStack(Items.REDSTONE);
         craft(h, 12, wire.getItem(), wool, wool, wool, copper, copper, copper, wool, wool, wool);
         craft(h, 1, Registry.SWITCH.asItem(), iron, wire, iron, wire, redstone, wire, iron, wire, iron);
+        var nothing = ItemStack.EMPTY;
+        craft(h, 1, Registry.POE_SWITCH.asItem(), redstone, gold, redstone, gold, Registry.SWITCH.toStack(), gold, redstone, gold, redstone);
+        craft(h, 2, Registry.SMART_PLUG.asItem(), nothing, new ItemStack(Items.REDSTONE_TORCH), nothing, iron, wire, iron, nothing, copper, nothing);
         var modem = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("computercraft:wireless_modem_normal")));
         var none = ItemStack.EMPTY;
         craft(h, 1, Registry.ACCESS_POINT.asItem(), iron, modem, iron, iron, wire, iron, none, none, none);

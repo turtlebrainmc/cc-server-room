@@ -24,6 +24,10 @@ public final class Network {
     final TreeSet<BlockPos> attachments = new TreeSet<>();
     /** The access points among them. */
     final TreeSet<BlockPos> accessPoints = new TreeSet<>();
+    /** The attachments that only work on a PoE switch. */
+    final TreeSet<BlockPos> powered = new TreeSet<>();
+    /** Switches that send power down their ports. */
+    final TreeSet<BlockPos> poeSwitches = new TreeSet<>();
     /** The switch or router each attachment is plugged into. One that is missing here found no free port. */
     final Map<BlockPos, BlockPos> attachmentPorts = new HashMap<>();
     /** Ports left for computers after the attachments took theirs. */
@@ -70,6 +74,26 @@ public final class Network {
     /** Whether an access point or gateway is up: the network works and it has a port. */
     public boolean serves(BlockPos attachment) {
         return problem() == null && attachmentPorts.containsKey(attachment);
+    }
+
+    /** The switch or router an attachment is plugged into, or null. Known even without a router, since power needs none. */
+    public BlockPos portOf(BlockPos attachment) {
+        return attachmentPorts.get(attachment);
+    }
+
+    /** Fuels the turtles plugged into one PoE switch. Returns how much fuel was given out. */
+    public int fuelTurtles(BlockPos poeSwitch, int mostEach, int mostTotal) {
+        var given = 0;
+        for (var device : devices()) {
+            if (!poeSwitch.equals(device.port)) continue;
+            var turtle = device.api.turtle();
+            if (turtle == null || !turtle.isFuelNeeded()) continue;
+            var fuel = Math.min(Math.min(mostEach, mostTotal - given), turtle.getFuelLimit() - turtle.getFuelLevel());
+            if (fuel <= 0) continue;
+            turtle.addFuel(fuel);
+            given += fuel;
+        }
+        return given;
     }
 
     public Iterable<BlockPos> attachments() {

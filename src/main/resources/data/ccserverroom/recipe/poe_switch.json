@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "RGR",
+    "GSG",
+    "RGR"
+  ],
+  "key": {
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "S": {
+      "item": "ccserverroom:switch"
+    }
+  },
+  "result": {
+    "id": "ccserverroom:poe_switch",
+    "count": 1
+  }
+}

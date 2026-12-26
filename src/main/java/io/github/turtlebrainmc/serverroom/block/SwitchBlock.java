@@ -3,7 +3,7 @@ package io.github.turtlebrainmc.serverroom.block;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
-public final class SwitchBlock extends GearBlock {
+public class SwitchBlock extends GearBlock {
     private static final MapCodec<SwitchBlock> CODEC = simpleCodec(SwitchBlock::new);
 
     public static final IntegerProperty PORTS = IntegerProperty.create("ports", 0, 8);
@@ -18,7 +18,7 @@ public final class SwitchBlock extends GearBlock {
     }
 
     @Override
-    protected MapCodec<SwitchBlock> codec() {
+    protected MapCodec<? extends SwitchBlock> codec() {
         return CODEC;
     }
 }

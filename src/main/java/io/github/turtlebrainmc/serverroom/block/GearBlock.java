@@ -3,6 +3,7 @@ package io.github.turtlebrainmc.serverroom.block;
 import io.github.turtlebrainmc.serverroom.net.NetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -61,14 +62,27 @@ public abstract class GearBlock extends HorizontalDirectionalBlock implements Ne
         var online = network.problem() == null;
         var drawn = portLights().getPossibleValues().size() - 1;
         var next = state.setValue(LIT, online).setValue(portLights(), online ? Math.min(network.portsUsedAt(pos), drawn) : 0);
+        next = extraLights(next, level, pos);
         if (next != state) level.setBlock(pos, next, Block.UPDATE_CLIENTS);
         level.scheduleTick(pos, this, LIGHT_CHECK_TICKS);
+    }
+
+    /** Lets a kind of gear set lights of its own. */
+    protected BlockState extraLights(BlockState state, ServerLevel level, BlockPos pos) {
+        return state;
+    }
+
+    /** An extra line for the right-click status, or null. */
+    protected Component extraStatus(Level level, BlockPos pos) {
+        return null;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server) {
             NetworkManager.of(server).networkAt(pos).describe(pos).forEach(player::sendSystemMessage);
+            var extra = extraStatus(level, pos);
+            if (extra != null) player.sendSystemMessage(extra);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

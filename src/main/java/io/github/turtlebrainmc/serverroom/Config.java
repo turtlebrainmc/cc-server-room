@@ -11,6 +11,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue MAX_MESSAGE_SIZE;
     public static final ModConfigSpec.IntValue WIFI_RANGE;
     public static final ModConfigSpec.IntValue WIFI_WALL_PENALTY;
+    public static final ModConfigSpec.IntValue POE_PORT_POWER;
+    public static final ModConfigSpec.IntValue POE_POWER_PER_FUEL;
     static final ModConfigSpec SPEC;
 
     static {
@@ -29,6 +31,10 @@ public final class Config {
             .defineInRange("wifiRange", 64, 1, 512);
         WIFI_WALL_PENALTY = b.comment("Realistic walls: blocks of range lost for each solid block in the way. 0 turns this off.")
             .defineInRange("wifiWallPenalty", 0, 0, 512);
+        POE_PORT_POWER = b.comment("The most power (FE per tick) a PoE switch sends through one port.")
+            .defineInRange("poePortPower", 256, 1, 1_000_000);
+        POE_POWER_PER_FUEL = b.comment("Power (FE) a PoE switch uses to give a plugged-in turtle one fuel, enough to move one block. 0 turns this off.")
+            .defineInRange("poePowerPerFuel", 200, 0, 1_000_000);
         SPEC = b.build();
     }
 

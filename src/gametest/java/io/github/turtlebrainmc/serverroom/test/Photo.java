@@ -106,6 +106,16 @@ public final class Photo {
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH).setValue(BlockStateProperties.LIT, true));
         level.setBlockAndUpdate(new BlockPos(2, y + 1, 1), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         put.accept(new BlockPos(3, y, 1), ae.apply("drive"));
+        level.setBlockAndUpdate(new BlockPos(-1, y, 0), Registry.POE_SWITCH.get().defaultBlockState().setValue(GearBlock.FACING, Direction.SOUTH)
+            .setValue(GearBlock.LIT, true).setValue(io.github.turtlebrainmc.serverroom.block.SwitchBlock.PORTS, 6).setValue(io.github.turtlebrainmc.serverroom.power.PoeSwitchBlock.POWERED, true));
+        var plug = Registry.SMART_PLUG.get().defaultBlockState();
+        var light = io.github.turtlebrainmc.serverroom.power.SmartPlugBlock.LIGHT;
+        var lights = io.github.turtlebrainmc.serverroom.power.SmartPlugBlock.Light.values();
+        for (var i = 0; i < 3; i++) {
+            level.setBlockAndUpdate(new BlockPos(i - 1, y, 1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(new BlockPos(i * 2 - 2, y + 3, 0), plug.setValue(light, lights[i])
+                .setValue(io.github.turtlebrainmc.serverroom.power.SmartPlugBlock.FACING, Direction.SOUTH));
+        }
         for (var p : server.getPlayerList().getPlayers()) p.teleportTo(level, 0.5, y + 0.4, 4.4, 180, 6);
     }
 

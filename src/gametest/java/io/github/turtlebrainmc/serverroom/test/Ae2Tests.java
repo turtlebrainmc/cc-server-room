@@ -231,12 +231,14 @@ public class Ae2Tests {
             while ae.status().problem == "not connected to an ME network" do sleep(0.1) end
             sleep(1) out(ae.count("coal"))
             """);
-        h.runAfterDelay(50, () -> h.setBlock(GATEWAY, Ae2Module.GATEWAY.get()));
-        h.runAfterDelay(130, () -> h.setBlock(POWER, ae("drive")));
-        h.succeedWhen(() -> {
-            expect(h, a, "nil|no AE2 gateway on this network", "not connected to an ME network", "nil|the ME network has no power");
-            h.assertBlockProperty(GATEWAY, GatewayBlock.LIT, false);
-        });
+        h.startSequence()
+            .thenWaitUntil(() -> h.assertTrue(output(h, a).size() >= 1, "waiting for the first answer"))
+            .thenExecute(() -> h.setBlock(GATEWAY, Ae2Module.GATEWAY.get()))
+            .thenWaitUntil(() -> h.assertTrue(output(h, a).size() >= 2, "waiting for the second answer"))
+            .thenExecute(() -> h.setBlock(POWER, ae("drive")))
+            .thenWaitUntil(() -> expect(h, a, "nil|no AE2 gateway on this network", "not connected to an ME network", "nil|the ME network has no power"))
+            .thenExecute(() -> h.assertBlockProperty(GATEWAY, GatewayBlock.LIT, false))
+            .thenSucceed();
     }
 
     @GameTest(template = "empty")

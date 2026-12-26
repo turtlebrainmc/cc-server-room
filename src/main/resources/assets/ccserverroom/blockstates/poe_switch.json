@@ -1,0 +1,544 @@
+{
+  "variants": {
+    "facing=north,lit=false,ports=0,powered=false": {
+      "model": "ccserverroom:block/poe_switch"
+    },
+    "facing=north,lit=false,ports=0,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered"
+    },
+    "facing=north,lit=false,ports=1,powered=false": {
+      "model": "ccserverroom:block/poe_switch"
+    },
+    "facing=north,lit=false,ports=1,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered"
+    },
+    "facing=north,lit=false,ports=2,powered=false": {
+      "model": "ccserverroom:block/poe_switch"
+    },
+    "facing=north,lit=false,ports=2,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered"
+    },
+    "facing=north,lit=false,ports=3,powered=false": {
+      "model": "ccserverroom:block/poe_switch"
+    },
+    "facing=north,lit=false,ports=3,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered"
+    },
+    "facing=north,lit=false,ports=4,powered=false": {
+      "model": "ccserverroom:block/poe_switch"
+    },
+    "facing=north,lit=false,ports=4,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered"
+    },
+    "facing=north,lit=false,ports=5,powered=false": {
+      "model": "ccserverroom:block/poe_switch"
+    },
+    "facing=north,lit=false,ports=5,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered"
+    },
+    "facing=north,lit=false,ports=6,powered=false": {
+      "model": "ccserverroom:block/poe_switch"
+    },
+    "facing=north,lit=false,ports=6,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered"
+    },
+    "facing=north,lit=false,ports=7,powered=false": {
+      "model": "ccserverroom:block/poe_switch"
+    },
+    "facing=north,lit=false,ports=7,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered"
+    },
+    "facing=north,lit=false,ports=8,powered=false": {
+      "model": "ccserverroom:block/poe_switch"
+    },
+    "facing=north,lit=false,ports=8,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered"
+    },
+    "facing=north,lit=true,ports=0,powered=false": {
+      "model": "ccserverroom:block/poe_switch_0"
+    },
+    "facing=north,lit=true,ports=0,powered=true": {
+      "model": "ccserverroom:block/poe_switch_0_powered"
+    },
+    "facing=north,lit=true,ports=1,powered=false": {
+      "model": "ccserverroom:block/poe_switch_1"
+    },
+    "facing=north,lit=true,ports=1,powered=true": {
+      "model": "ccserverroom:block/poe_switch_1_powered"
+    },
+    "facing=north,lit=true,ports=2,powered=false": {
+      "model": "ccserverroom:block/poe_switch_2"
+    },
+    "facing=north,lit=true,ports=2,powered=true": {
+      "model": "ccserverroom:block/poe_switch_2_powered"
+    },
+    "facing=north,lit=true,ports=3,powered=false": {
+      "model": "ccserverroom:block/poe_switch_3"
+    },
+    "facing=north,lit=true,ports=3,powered=true": {
+      "model": "ccserverroom:block/poe_switch_3_powered"
+    },
+    "facing=north,lit=true,ports=4,powered=false": {
+      "model": "ccserverroom:block/poe_switch_4"
+    },
+    "facing=north,lit=true,ports=4,powered=true": {
+      "model": "ccserverroom:block/poe_switch_4_powered"
+    },
+    "facing=north,lit=true,ports=5,powered=false": {
+      "model": "ccserverroom:block/poe_switch_5"
+    },
+    "facing=north,lit=true,ports=5,powered=true": {
+      "model": "ccserverroom:block/poe_switch_5_powered"
+    },
+    "facing=north,lit=true,ports=6,powered=false": {
+      "model": "ccserverroom:block/poe_switch_6"
+    },
+    "facing=north,lit=true,ports=6,powered=true": {
+      "model": "ccserverroom:block/poe_switch_6_powered"
+    },
+    "facing=north,lit=true,ports=7,powered=false": {
+      "model": "ccserverroom:block/poe_switch_7"
+    },
+    "facing=north,lit=true,ports=7,powered=true": {
+      "model": "ccserverroom:block/poe_switch_7_powered"
+    },
+    "facing=north,lit=true,ports=8,powered=false": {
+      "model": "ccserverroom:block/poe_switch_8"
+    },
+    "facing=north,lit=true,ports=8,powered=true": {
+      "model": "ccserverroom:block/poe_switch_8_powered"
+    },
+    "facing=east,lit=false,ports=0,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=0,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=1,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=1,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=2,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=2,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=3,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=3,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=4,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=4,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=5,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=5,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=6,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=6,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=7,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=7,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=8,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 90
+    },
+    "facing=east,lit=false,ports=8,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=0,powered=false": {
+      "model": "ccserverroom:block/poe_switch_0",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=0,powered=true": {
+      "model": "ccserverroom:block/poe_switch_0_powered",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=1,powered=false": {
+      "model": "ccserverroom:block/poe_switch_1",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=1,powered=true": {
+      "model": "ccserverroom:block/poe_switch_1_powered",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=2,powered=false": {
+      "model": "ccserverroom:block/poe_switch_2",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=2,powered=true": {
+      "model": "ccserverroom:block/poe_switch_2_powered",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=3,powered=false": {
+      "model": "ccserverroom:block/poe_switch_3",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=3,powered=true": {
+      "model": "ccserverroom:block/poe_switch_3_powered",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=4,powered=false": {
+      "model": "ccserverroom:block/poe_switch_4",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=4,powered=true": {
+      "model": "ccserverroom:block/poe_switch_4_powered",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=5,powered=false": {
+      "model": "ccserverroom:block/poe_switch_5",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=5,powered=true": {
+      "model": "ccserverroom:block/poe_switch_5_powered",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=6,powered=false": {
+      "model": "ccserverroom:block/poe_switch_6",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=6,powered=true": {
+      "model": "ccserverroom:block/poe_switch_6_powered",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=7,powered=false": {
+      "model": "ccserverroom:block/poe_switch_7",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=7,powered=true": {
+      "model": "ccserverroom:block/poe_switch_7_powered",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=8,powered=false": {
+      "model": "ccserverroom:block/poe_switch_8",
+      "y": 90
+    },
+    "facing=east,lit=true,ports=8,powered=true": {
+      "model": "ccserverroom:block/poe_switch_8_powered",
+      "y": 90
+    },
+    "facing=south,lit=false,ports=0,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=0,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=1,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=1,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=2,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=2,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=3,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=3,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=4,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=4,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=5,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=5,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=6,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=6,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=7,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=7,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=8,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 180
+    },
+    "facing=south,lit=false,ports=8,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=0,powered=false": {
+      "model": "ccserverroom:block/poe_switch_0",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=0,powered=true": {
+      "model": "ccserverroom:block/poe_switch_0_powered",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=1,powered=false": {
+      "model": "ccserverroom:block/poe_switch_1",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=1,powered=true": {
+      "model": "ccserverroom:block/poe_switch_1_powered",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=2,powered=false": {
+      "model": "ccserverroom:block/poe_switch_2",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=2,powered=true": {
+      "model": "ccserverroom:block/poe_switch_2_powered",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=3,powered=false": {
+      "model": "ccserverroom:block/poe_switch_3",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=3,powered=true": {
+      "model": "ccserverroom:block/poe_switch_3_powered",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=4,powered=false": {
+      "model": "ccserverroom:block/poe_switch_4",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=4,powered=true": {
+      "model": "ccserverroom:block/poe_switch_4_powered",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=5,powered=false": {
+      "model": "ccserverroom:block/poe_switch_5",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=5,powered=true": {
+      "model": "ccserverroom:block/poe_switch_5_powered",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=6,powered=false": {
+      "model": "ccserverroom:block/poe_switch_6",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=6,powered=true": {
+      "model": "ccserverroom:block/poe_switch_6_powered",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=7,powered=false": {
+      "model": "ccserverroom:block/poe_switch_7",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=7,powered=true": {
+      "model": "ccserverroom:block/poe_switch_7_powered",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=8,powered=false": {
+      "model": "ccserverroom:block/poe_switch_8",
+      "y": 180
+    },
+    "facing=south,lit=true,ports=8,powered=true": {
+      "model": "ccserverroom:block/poe_switch_8_powered",
+      "y": 180
+    },
+    "facing=west,lit=false,ports=0,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=0,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=1,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=1,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=2,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=2,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=3,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=3,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=4,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=4,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=5,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=5,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=6,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=6,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=7,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=7,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=8,powered=false": {
+      "model": "ccserverroom:block/poe_switch",
+      "y": 270
+    },
+    "facing=west,lit=false,ports=8,powered=true": {
+      "model": "ccserverroom:block/poe_switch_powered",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=0,powered=false": {
+      "model": "ccserverroom:block/poe_switch_0",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=0,powered=true": {
+      "model": "ccserverroom:block/poe_switch_0_powered",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=1,powered=false": {
+      "model": "ccserverroom:block/poe_switch_1",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=1,powered=true": {
+      "model": "ccserverroom:block/poe_switch_1_powered",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=2,powered=false": {
+      "model": "ccserverroom:block/poe_switch_2",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=2,powered=true": {
+      "model": "ccserverroom:block/poe_switch_2_powered",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=3,powered=false": {
+      "model": "ccserverroom:block/poe_switch_3",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=3,powered=true": {
+      "model": "ccserverroom:block/poe_switch_3_powered",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=4,powered=false": {
+      "model": "ccserverroom:block/poe_switch_4",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=4,powered=true": {
+      "model": "ccserverroom:block/poe_switch_4_powered",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=5,powered=false": {
+      "model": "ccserverroom:block/poe_switch_5",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=5,powered=true": {
+      "model": "ccserverroom:block/poe_switch_5_powered",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=6,powered=false": {
+      "model": "ccserverroom:block/poe_switch_6",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=6,powered=true": {
+      "model": "ccserverroom:block/poe_switch_6_powered",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=7,powered=false": {
+      "model": "ccserverroom:block/poe_switch_7",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=7,powered=true": {
+      "model": "ccserverroom:block/poe_switch_7_powered",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=8,powered=false": {
+      "model": "ccserverroom:block/poe_switch_8",
+      "y": 270
+    },
+    "facing=west,lit=true,ports=8,powered=true": {
+      "model": "ccserverroom:block/poe_switch_8_powered",
+      "y": 270
+    }
+  }
+}

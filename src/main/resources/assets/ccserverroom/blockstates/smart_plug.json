@@ -1,0 +1,500 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "light": "off"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_off"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "light": "on"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_on"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "light": "problem"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_problem"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "light": "off"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_off",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "light": "on"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_on",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "light": "problem"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_problem",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "light": "off"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_off",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "light": "on"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "light": "problem"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_problem",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "off"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_off",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "on"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_on",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "light": "problem"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_problem",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "off"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_off",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "on"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_on",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "light": "problem"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_problem",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "off"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_off",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "on"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_on",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "light": "problem"
+      },
+      "apply": {
+        "model": "ccserverroom:block/smart_plug_wall_problem",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "up": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "north": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_north"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "south": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_south"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "east": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_east"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "west": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_west"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "down": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_up",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "south": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_north",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "north": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_south",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "east": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_east",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "west": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_west",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "north": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_up",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_north",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_south",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "east": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_east",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "west": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_west",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "south": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_up",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_north",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_south",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "west": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_east",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "east": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_west",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "west": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_up",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_north",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_south",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "north": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_east",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "south": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_west",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "east": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_up",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_north",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_south",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "south": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_east",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "north": "true"
+      },
+      "apply": {
+        "model": "ccserverroom:block/access_point_cable_west",
+        "x": 90,
+        "y": 90
+      }
+    }
+  ]
+}

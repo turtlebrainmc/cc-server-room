@@ -6,6 +6,7 @@ import io.github.turtlebrainmc.serverroom.block.AttachmentBlock;
 import io.github.turtlebrainmc.serverroom.block.NetworkBlock;
 import io.github.turtlebrainmc.serverroom.block.RouterBlockEntity;
 import io.github.turtlebrainmc.serverroom.block.SwitchBlock;
+import io.github.turtlebrainmc.serverroom.power.PoeSwitchBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -103,7 +104,11 @@ public final class NetworkManager {
             var state = level.getBlockState(pos);
             cache.put(pos, network);
             if (state.getBlock() instanceof SwitchBlock) switches.add(pos);
-            if (state.getBlock() instanceof AttachmentBlock) network.attachments.add(pos);
+            if (state.getBlock() instanceof AttachmentBlock attachment) {
+                network.attachments.add(pos);
+                if (attachment.needsPoe()) network.powered.add(pos);
+            }
+            if (state.getBlock() instanceof PoeSwitchBlock) network.poeSwitches.add(pos);
             if (state.getBlock() instanceof AccessPointBlock) network.accessPoints.add(pos);
             if (level.getBlockEntity(pos) instanceof RouterBlockEntity router) network.routers.add(router);
             for (var side : Direction.values()) {
@@ -124,7 +129,12 @@ public final class NetworkManager {
 
         // Attachments pick ports before computers, so adding a computer never knocks out the WiFi or storage.
         network.freePorts = new LinkedHashMap<>(network.gear);
+        for (var pos : network.powered) {
+            var port = takePoePort(network, pos);
+            if (port != null) network.attachmentPorts.put(pos, port);
+        }
         for (var pos : network.attachments) {
+            if (network.powered.contains(pos)) continue;
             var port = takePort(network.nearest.get(pos), network.freePorts);
             if (port != null) network.attachmentPorts.put(pos, port);
         }
@@ -149,6 +159,22 @@ public final class NetworkManager {
                 queue.add(next);
             }
         }
+    }
+
+    /** Takes a port on the closest PoE switch with room. Ordinary switches and routers send no power. */
+    private static BlockPos takePoePort(Network network, BlockPos pos) {
+        var nearest = network.nearest.get(pos);
+        BlockPos choice = null;
+        for (var poe : network.poeSwitches) {
+            if (network.freePorts.getOrDefault(poe, 0) <= 0) continue;
+            if (nearest != null && nearest.gear().equals(poe)) {
+                choice = poe;
+                break;
+            }
+            if (choice == null || poe.distSqr(pos) < choice.distSqr(pos)) choice = poe;
+        }
+        if (choice != null) network.freePorts.merge(choice, -1, Integer::sum);
+        return choice;
     }
 
     /** Takes a port on the closest switch or router, or on any other with room when that one is full. */

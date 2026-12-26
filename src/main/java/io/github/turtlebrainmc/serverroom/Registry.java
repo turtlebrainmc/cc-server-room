@@ -9,6 +9,10 @@ import io.github.turtlebrainmc.serverroom.block.CableBlock;
 import io.github.turtlebrainmc.serverroom.block.RouterBlock;
 import io.github.turtlebrainmc.serverroom.block.RouterBlockEntity;
 import io.github.turtlebrainmc.serverroom.block.SwitchBlock;
+import io.github.turtlebrainmc.serverroom.power.PoeSwitchBlock;
+import io.github.turtlebrainmc.serverroom.power.PoeSwitchBlockEntity;
+import io.github.turtlebrainmc.serverroom.power.SmartPlugBlock;
+import io.github.turtlebrainmc.serverroom.power.SmartPlugBlockEntity;
 import io.github.turtlebrainmc.serverroom.upgrade.WifiCards;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -25,6 +29,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -58,6 +64,9 @@ public final class Registry {
     public static final DeferredBlock<SwitchBlock> SWITCH = BLOCKS.registerBlock("switch", SwitchBlock::new, gear());
     public static final DeferredBlock<AccessPointBlock> ACCESS_POINT = BLOCKS.registerBlock("access_point", AccessPointBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1f, 6f).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<PoeSwitchBlock> POE_SWITCH = BLOCKS.registerBlock("poe_switch", PoeSwitchBlock::new, gear());
+    public static final DeferredBlock<SmartPlugBlock> SMART_PLUG = BLOCKS.registerBlock("smart_plug", SmartPlugBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1f, 6f).sound(SoundType.METAL).noOcclusion());
     public static final DeferredItem<Item> WIFI_CARD = ITEMS.registerSimpleItem("wifi_card");
     public static final Map<DyeColor, DeferredBlock<CableBlock>> CABLES = new EnumMap<>(DyeColor.class);
 
@@ -69,6 +78,13 @@ public final class Registry {
         BLOCK_ENTITIES.register("access_point", () ->
             BlockEntityType.Builder.of(AccessPointBlockEntity::new, ACCESS_POINT.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PoeSwitchBlockEntity>> POE_SWITCH_ENTITY =
+        BLOCK_ENTITIES.register("poe_switch", () ->
+            BlockEntityType.Builder.of(PoeSwitchBlockEntity::new, POE_SWITCH.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmartPlugBlockEntity>> SMART_PLUG_ENTITY =
+        BLOCK_ENTITIES.register("smart_plug", () ->
+            BlockEntityType.Builder.of(SmartPlugBlockEntity::new, SMART_PLUG.get()).build(null));
+
     public static final DeferredHolder<UpgradeType<? extends ITurtleUpgrade>, UpgradeType<WifiCards.Turtle>> TURTLE_WIFI =
         TURTLE_UPGRADES.register("wifi_card", () -> UpgradeType.simpleWithCustomItem(WifiCards.Turtle::new));
     public static final DeferredHolder<UpgradeType<? extends IPocketUpgrade>, UpgradeType<WifiCards.Pocket>> POCKET_WIFI =
@@ -78,6 +94,8 @@ public final class Registry {
         ITEMS.registerSimpleBlockItem(ROUTER);
         ITEMS.registerSimpleBlockItem(SWITCH);
         ITEMS.registerSimpleBlockItem(ACCESS_POINT);
+        ITEMS.registerSimpleBlockItem(POE_SWITCH);
+        ITEMS.registerSimpleBlockItem(SMART_PLUG);
         for (var color : DyeColor.values()) {
             var cable = BLOCKS.registerBlock(color.getName() + "_ethernet_cable", p -> new CableBlock(color, p),
                 BlockBehaviour.Properties.of().mapColor(color).strength(0.2f).sound(SoundType.WOOL).noOcclusion());
@@ -92,6 +110,8 @@ public final class Registry {
                 out.accept(SWITCH);
                 out.accept(ACCESS_POINT);
                 out.accept(WIFI_CARD);
+                out.accept(POE_SWITCH);
+                out.accept(SMART_PLUG);
                 EXTRA_ITEMS.forEach(out::accept);
                 CABLES.values().forEach(out::accept);
             }).build());
@@ -112,6 +132,8 @@ public final class Registry {
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
         TABS.register(bus);
+        bus.addListener((RegisterCapabilitiesEvent event) ->
+            event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, POE_SWITCH_ENTITY.get(), (poe, side) -> poe.energy()));
         TURTLE_UPGRADES.register(bus);
         POCKET_UPGRADES.register(bus);
     }

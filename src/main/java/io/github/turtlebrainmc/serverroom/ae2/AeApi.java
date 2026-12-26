@@ -52,7 +52,7 @@ public final class AeApi implements ILuaAPI {
     private Storage storage() {
         var net = NetApi.sameComputer(computer);
         if (net == null) return new Storage(null, null, "still starting");
-        var access = net.storageAccess();
+        var access = net.fullAccess("storage");
         if (access.problem() != null) return new Storage(null, net, access.problem());
         var problem = "no AE2 gateway on this network";
         for (var pos : access.network().attachments()) {
@@ -186,7 +186,11 @@ public final class AeApi implements ILuaAPI {
         if (storage.net.isTooFast()) return fail("too many requests, slow down");
         var inventory = ItemMover.findInventory(storage.gateway, computer.getPosition(), direction);
         if (inventory == null) return fail("put a chest beside the AE2 gateway");
+        // AE2 only recounts once per tick, and a program can count again before the next one.
+        var service = storage.gateway.grid().getStorageService();
+        service.invalidateCache();
         var result = move.run(storage.gateway, inventory);
+        service.invalidateCache();
         if (result.moved() == 0) return fail(result.problem());
         return result.problem() == null ? new Object[]{ result.moved() } : new Object[]{ result.moved(), result.problem() };
     }

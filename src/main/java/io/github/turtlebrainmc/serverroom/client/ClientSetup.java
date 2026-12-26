@@ -18,7 +18,7 @@ public final class ClientSetup {
     static void blockColors(RegisterColorHandlersEvent.Block event) {
         Registry.CABLES.forEach((color, cable) ->
             event.register((state, level, pos, tint) -> color.getTextureDiffuseColor(), cable.get()));
-        event.register((state, level, pos, tint) -> 0xFF8C929C, Registry.ACCESS_POINT.get());
+        event.register((state, level, pos, tint) -> 0xFF8C929C, Registry.ACCESS_POINT.get(), Registry.SMART_PLUG.get());
     }
 
     @SubscribeEvent

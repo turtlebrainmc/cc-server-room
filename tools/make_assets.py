@@ -62,6 +62,37 @@ for name, (fn, ports) in GEAR.items():
         for f in range(8): strip.paste(fn(f, used), (0, 16 * f))
         save(strip, f'block/{name}_front_{used}')
         put(f'{A}/textures/block/{name}_front_{used}.png.mcmeta', {'animation': {'frametime': 3}})
+# PoE switch: like the switch, with an amber power stripe in the other bottom corner.
+AMBER = (255, 184, 60, 255)
+PW = case((58, 50, 46))
+def poe(frame, used, powered):
+    im = PW.copy(); d = ImageDraw.Draw(im)
+    for n in range(8): port(d, 2 + n % 4 * 3, 3 + n // 4 * 6, n, used, frame or 0)
+    linked(d, (14, 14), frame)
+    d.line([(2, 14), (5, 14)], fill=AMBER if powered else (66, 48, 26, 255))
+    return im
+for powered in (False, True):
+    tail = '_powered' if powered else ''
+    save(poe(None, 0, powered), f'block/poe_switch_front{tail}')
+    for used in range(9):
+        strip = Image.new('RGBA', (16, 16 * 8))
+        for f in range(8): strip.paste(poe(f, used, powered), (0, 16 * f))
+        save(strip, f'block/poe_switch_front_{used}{tail}')
+        put(f'{A}/textures/block/poe_switch_front_{used}{tail}.png.mcmeta', {'animation': {'frametime': 3}})
+
+# Smart plug: a round outlet with a ring light. Green works, amber needs attention, dark is off.
+def plug(ring):
+    im = Image.new('RGBA', (16, 16), (222, 226, 232, 255)); d = ImageDraw.Draw(im)
+    d.rectangle([3, 3, 12, 12], outline=(190, 196, 206, 255)); d.line([(4, 3), (12, 3)], fill=(244, 246, 250, 255))
+    d.rectangle([5, 5, 10, 10], fill=(238, 241, 245, 255))
+    d.line([(5, 4), (10, 4)], fill=ring); d.line([(5, 11), (10, 11)], fill=ring)
+    d.line([(4, 5), (4, 10)], fill=ring); d.line([(11, 5), (11, 10)], fill=ring)
+    d.line([(6, 6), (6, 8)], fill=(70, 76, 88, 255)); d.line([(9, 6), (9, 8)], fill=(70, 76, 88, 255))
+    d.line([(7, 10), (8, 10)], fill=(70, 76, 88, 255))
+    return im
+PLUG_LIGHTS = {'off': (150, 156, 168, 255), 'on': (60, 205, 110, 255), 'problem': (240, 160, 40, 255)}
+for light, ring in PLUG_LIGHTS.items(): save(plug(ring), f'block/smart_plug_{light}')
+
 # AE2 gateway: a crystal between a data arrow and a storage arrow.
 def gateway(frame):
     im = GW.copy(); d = ImageDraw.Draw(im); on = frame is not None
@@ -130,6 +161,15 @@ put(f'{A}/models/item/ae2_gateway.json', {'parent': M + 'block/ae2_gateway_on'})
 put(f'{A}/blockstates/ae2_gateway.json', {'variants': {
     f'facing={f},lit={str(l).lower()}': {'model': M + 'block/ae2_gateway' + ('_on' if l else ''), **({'y': y} if y else {})}
     for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for l in (False, True)}})
+for tail in ('', '_powered'):
+    for n in [''] + [f'_{n}' for n in range(9)]:
+        put(f'{A}/models/block/poe_switch{n}{tail}.json', {'parent': 'minecraft:block/orientable', 'textures': {
+            'top': M + 'block/gear_top', 'front': f'{M}block/poe_switch_front{n}{tail}', 'side': M + 'block/gear_side'}})
+put(f'{A}/models/item/poe_switch.json', {'parent': M + 'block/poe_switch_8_powered'})
+put(f'{A}/blockstates/poe_switch.json', {'variants': {
+    f'facing={f},lit={str(l).lower()},ports={n},powered={str(p).lower()}':
+        {'model': f'{M}block/poe_switch' + (f'_{n}' if l else '') + ('_powered' if p else ''), **({'y': y} if y else {})}
+    for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for l in (False, True) for n in range(9) for p in (False, True)}})
 def box(a, b, faces): return {'from': a, 'to': b, 'faces': {f: {'texture': '#cable', 'tintindex': 0} for f in faces}}
 ALL = ['north', 'south', 'east', 'west', 'up', 'down']
 T = {'particle': M + 'block/cable', 'cable': M + 'block/cable'}
@@ -165,6 +205,15 @@ def turned(side, r):
     for _ in range(r.get('y', 0) // 90): side = {'north': 'east', 'east': 'south', 'south': 'west', 'west': 'north'}.get(side, side)
     return side
 put(f'{A}/models/item/access_point.json', {'parent': M + 'block/access_point_on', 'display': {'gui': {'rotation': [60, 45, 0], 'translation': [0, 4, 0], 'scale': [1, 1, 1]}}})
+for light in PLUG_LIGHTS:
+    put(f'{A}/models/block/smart_plug_{light}.json', panel_model('block/smart_plug_' + light, 0))
+    put(f'{A}/models/block/smart_plug_wall_{light}.json', panel_model('block/smart_plug_' + light, 180))
+put(f'{A}/models/item/smart_plug.json', {'parent': M + 'block/smart_plug_on', 'display': {'gui': {'rotation': [60, 45, 0], 'translation': [0, 4, 0], 'scale': [1, 1, 1]}}})
+put(f'{A}/blockstates/smart_plug.json', {'multipart':
+    [{'when': {'facing': f, 'light': l}, 'apply': {'model': M + 'block/smart_plug_' + ('' if f in ('up', 'down') else 'wall_') + l, **r}}
+     for f, r in SURF.items() for l in PLUG_LIGHTS]
+    + [{'when': {'facing': f, turned(s, r): 'true'}, 'apply': {'model': f'{M}block/access_point_cable_{s}', **r}}
+       for f, r in SURF.items() for s in ('up', 'north', 'south', 'east', 'west')]})
 put(f'{A}/models/item/wifi_card.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': M + 'item/wifi_card'}})
 put(f'{A}/blockstates/access_point.json', {'multipart':
     [{'when': {'facing': f, 'lit': l}, 'apply': {'model': M + 'block/access_point' + ('' if f in ('up', 'down') else '_wall') + ('_on' if l == 'true' else ''), **r}}
@@ -176,6 +225,9 @@ put(f'{A}/models/item/cable.json', {'parent': 'minecraft:item/generated', 'textu
 lang = {'itemGroup.ccserverroom': 'CC: Server Room', 'block.ccserverroom.router': 'Router', 'block.ccserverroom.switch': 'Switch',
         'block.ccserverroom.access_point': 'Access Point', 'item.ccserverroom.wifi_card': 'WiFi Card',
         'upgrade.ccserverroom.wifi_card.adjective': 'WiFi', 'message.ccserverroom.range': 'WiFi range: %s blocks',
+        'block.ccserverroom.poe_switch': 'PoE Switch', 'block.ccserverroom.smart_plug': 'Smart Plug',
+        'message.ccserverroom.poe': 'Power stored: %s of %s FE', 'message.ccserverroom.plug_on': '%s is on',
+        'message.ccserverroom.plug_off': '%s is off', 'message.ccserverroom.plug_problem': 'Problem: %s',
         'block.ccserverroom.ae2_gateway': 'AE2 Gateway', 'message.ccserverroom.ae2_online': 'AE2: connected, %s types stored',
         'message.ccserverroom.ae2_offline': 'AE2: %s', 'message.ccserverroom.block_no_port': 'This block has no free port. Add a switch.',
         'message.ccserverroom.access_points': 'Access points: %s', 'message.ccserverroom.wifi_device': ' - %s (WiFi %s%%)',
@@ -209,6 +261,10 @@ MODEM = [item('computercraft:wireless_modem_normal'), item('computercraft:wirele
 recipe('access_point', ['IMI', 'ICI'], {'I': tag('c:ingots/iron'), 'M': MODEM, 'C': CABLE})
 recipe('wifi_card', ['MGC'], {'M': MODEM, 'G': tag('c:ingots/gold'), 'C': CABLE})
 loot('access_point')
+recipe('poe_switch', ['RGR', 'GSG', 'RGR'], {'R': tag('c:dusts/redstone'), 'G': tag('c:ingots/gold'), 'S': item(M + 'switch')})
+recipe('smart_plug', [' T ', 'IEI', ' C '], {'T': item('minecraft:redstone_torch'), 'I': tag('c:ingots/iron'), 'E': CABLE, 'C': tag('c:ingots/copper')}, 2)
+loot('poe_switch')
+loot('smart_plug', [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:custom_name']}])
 recipe('ae2_gateway', ['PIP', ' S '], {'P': item('ae2:engineering_processor'), 'I': item('ae2:interface'), 'S': item(M + 'switch')}, extra=IF_AE2)
 loot('ae2_gateway', extra=IF_AE2)
 for kind in ('turtle', 'pocket'):
@@ -218,11 +274,11 @@ cables = [f'{M}{c}_ethernet_cable' for c in COLORS]
 put(f'{D}/tags/item/ethernet_cables.json', {'values': cables})
 put(f'{D}/tags/block/ethernet_cables.json', {'values': cables})
 put(f'{D}/tags/block/network_devices.json', {'values': ['#computercraft:computer', '#computercraft:turtle']})
-put(f'{R}/data/minecraft/tags/block/mineable/pickaxe.json', {'values': [M + 'router', M + 'switch', M + 'access_point', {'id': M + 'ae2_gateway', 'required': False}]})
+put(f'{R}/data/minecraft/tags/block/mineable/pickaxe.json', {'values': [M + 'router', M + 'switch', M + 'access_point', M + 'poe_switch', M + 'smart_plug', {'id': M + 'ae2_gateway', 'required': False}]})
 put(f'{A}/lang/en_us.json', lang)
 
-sheet = Image.new('RGB', (16 * 12 * 9, 16 * 12), (140, 140, 140))
-for i, (n, f) in enumerate([('switch_front', 0), ('switch_front_1', 0), ('switch_front_5', 2), ('switch_front_8', 0), ('router_front_2', 0), ('access_point_on', 4), ('ae2_gateway_front', 0), ('ae2_gateway_front_on', 0)]):
+sheet = Image.new('RGB', (16 * 12 * 13, 16 * 12), (140, 140, 140))
+for i, (n, f) in enumerate([('switch_front', 0), ('switch_front_1', 0), ('switch_front_5', 2), ('switch_front_8', 0), ('router_front_2', 0), ('access_point_on', 4), ('ae2_gateway_front_on', 0), ('poe_switch_front', 0), ('poe_switch_front_5_powered', 0), ('smart_plug_on', 0), ('smart_plug_problem', 0), ('smart_plug_off', 0)]):
     im = Image.open(f'{A}/textures/block/{n}.png').crop((0, 16 * f, 16, 16 * f + 16)).resize((184, 184), 0); sheet.paste(im, (i * 192 + 4, 4))
-im = Image.open(f'{A}/textures/item/wifi_card.png').resize((184, 184), 0); sheet.paste(im, (8 * 192 + 4, 4), im)
+im = Image.open(f'{A}/textures/item/wifi_card.png').resize((184, 184), 0); sheet.paste(im, (12 * 192 + 4, 4), im)
 os.makedirs('build', exist_ok=True); sheet.save('build/textures.png')
