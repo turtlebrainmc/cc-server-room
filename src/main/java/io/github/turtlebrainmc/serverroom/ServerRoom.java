@@ -6,6 +6,7 @@ import io.github.turtlebrainmc.serverroom.net.NetApi;
 import io.github.turtlebrainmc.serverroom.net.NetworkManager;
 import io.github.turtlebrainmc.serverroom.ae2.Ae2Module;
 import io.github.turtlebrainmc.serverroom.power.PlugApi;
+import io.github.turtlebrainmc.serverroom.quests.QuestsModule;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -24,6 +25,7 @@ public final class ServerRoom {
     public ServerRoom(IEventBus modBus, ModContainer container) {
         Registry.register(modBus);
         if (ModList.get().isLoaded("ae2")) Ae2Module.register(modBus);
+        if (ModList.get().isLoaded("ftbquests")) QuestsModule.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         modBus.addListener((FMLCommonSetupEvent event) ->
             event.enqueueWork(() -> {

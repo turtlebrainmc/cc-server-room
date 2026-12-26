@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ftbquests"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " B ",
+    "CPC"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:book"
+    },
+    "C": {
+      "tag": "ccserverroom:ethernet_cables"
+    },
+    "P": {
+      "tag": "computercraft:computer"
+    }
+  },
+  "result": {
+    "id": "ccserverroom:quest_reader",
+    "count": 1
+  }
+}

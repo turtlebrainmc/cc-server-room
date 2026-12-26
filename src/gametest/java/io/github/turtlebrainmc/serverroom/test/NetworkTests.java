@@ -68,7 +68,7 @@ public class NetworkTests {
         var id = NEXT_ID.incrementAndGet();
         try {
             Files.createDirectories(file(h, id, "").toAbsolutePath());
-            Files.deleteIfExists(file(h, id, "out.txt"));
+            for (var old : new String[]{ "out.txt", "go1", "go2" }) Files.deleteIfExists(file(h, id, old));
             Files.writeString(file(h, id, "startup.lua"), LUA.formatted(lua));
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -92,6 +92,14 @@ public class NetworkTests {
         }
         h.getLevel().getBlockEntity(h.absolutePos(pos)).loadWithComponents(tag, h.getLevel().registryAccess());
         return id;
+    }
+
+    static void touch(GameTestHelper h, int id, String name) {
+        try {
+            Files.writeString(file(h, id, name), "");
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     static List<String> output(GameTestHelper h, int id) {

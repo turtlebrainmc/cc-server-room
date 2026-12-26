@@ -113,6 +113,62 @@ public class PowerTests {
         });
     }
 
+    /** On anything that takes no power, a plug is a lever: here a lamp, and a stone block with a lamp on top. */
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void plugIsALever(GameTestHelper h) {
+        var lamp = new BlockPos(3, 1, 3);
+        var stone = new BlockPos(5, 1, 3);
+        var battery = new BlockPos(7, 1, 3);
+        h.setBlock(ROUTER, Registry.ROUTER.get());
+        h.setBlock(POE, Registry.SWITCH.get());
+        row(h, DyeColor.WHITE, 3, 7);
+        h.setBlock(lamp, Blocks.REDSTONE_LAMP);
+        h.setBlock(stone, Blocks.STONE);
+        h.setBlock(stone.above(), Blocks.REDSTONE_LAMP);
+        h.setBlock(battery, TestMod.BATTERY.get());
+        for (var pos : new BlockPos[]{ lamp, stone, battery }) plug(h, pos.north(), Direction.NORTH);
+        var a = computer(h, new BlockPos(0, 1, 1), "pc", """
+            sleep(1)
+            for _, p in ipairs(plug.list()) do out(p.name, p.mode, p.ok, p.signal) end
+            out(plug.get("test battery") == nil)
+            while not fs.exists("go1") do sleep(0.1) end
+            out(plug.off("redstone lamp"), plug.off("stone"))
+            while not fs.exists("go2") do sleep(0.1) end
+            out(plug.signal("stone", 7), plug.on("stone"), plug.get("stone").signal)
+            out(plug.signal("stone"), plug.get("stone").signal)
+            out(pcall(plug.signal, "stone", 16))
+            """);
+        h.startSequence()
+            .thenWaitUntil(() -> {
+                h.assertBlockProperty(lamp, RedstoneLampBlock.LIT, true);
+                h.assertBlockProperty(stone.above(), RedstoneLampBlock.LIT, true);
+                h.assertTrue(NetworkTests.output(h, a).size() >= 4, "waiting for the list");
+                h.assertBlockProperty(lamp.north(), SmartPlugBlock.LIGHT, SmartPlugBlock.Light.ON);
+                h.assertBlockProperty(battery.north(), SmartPlugBlock.LIGHT, SmartPlugBlock.Light.PROBLEM);
+                h.assertBlockProperty(POE, SwitchBlock.PORTS, 3);
+            })
+            .thenExecute(() -> h.assertTrue(NetworkTests.output(h, a).subList(0, 2).equals(java.util.List.of(
+                "redstone lamp|redstone|true|15", "stone|redstone|true|15")) && NetworkTests.output(h, a).get(2).endsWith("|power|false|0"),
+                "list was " + NetworkTests.output(h, a)))
+            .thenExecute(() -> NetworkTests.touch(h, a, "go1"))
+            .thenWaitUntil(() -> {
+                h.assertBlockProperty(lamp, RedstoneLampBlock.LIT, false);
+                h.assertBlockProperty(stone.above(), RedstoneLampBlock.LIT, false);
+            })
+            .thenExecute(() -> NetworkTests.touch(h, a, "go2"))
+            .thenWaitUntil(() -> {
+                var got = NetworkTests.output(h, a);
+                h.assertTrue(got.contains("END"), "not finished " + got);
+                h.assertTrue(got.subList(4, 8).equals(java.util.List.of("true|true", "true|true|7", "true|15",
+                    "false|/startup.lua:15: strength must be true, false or 0 to 15")), "got " + got);
+                h.assertBlockProperty(stone.above(), RedstoneLampBlock.LIT, true);
+            })
+            // Taking the plug away is like breaking a lever.
+            .thenExecute(() -> h.setBlock(stone.north(), Blocks.AIR))
+            .thenWaitUntil(() -> h.assertBlockProperty(stone.above(), RedstoneLampBlock.LIT, false))
+            .thenSucceed();
+    }
+
     /** An ordinary switch sends no power, and the plug says so. Adding a PoE switch anywhere on the network fixes it. */
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void plugNeedsPoe(GameTestHelper h) {
@@ -134,28 +190,6 @@ public class PowerTests {
             h.assertBlockProperty(new BlockPos(6, 1, 1), SwitchBlock.PORTS, 0);
             h.assertBlockProperty(POE, SwitchBlock.PORTS, 1);
         }).thenSucceed();
-    }
-
-    @GameTest(template = "empty", timeoutTicks = 600)
-    public static void redstoneOnlyWhenAsked(GameTestHelper h) {
-        var lamp = new BlockPos(4, 1, 3);
-        h.setBlock(ROUTER, Registry.ROUTER.get());
-        h.setBlock(POE, Registry.POE_SWITCH.get());
-        row(h, DyeColor.WHITE, 3, 4);
-        h.setBlock(lamp, Blocks.REDSTONE_LAMP);
-        plug(h, lamp.north(), Direction.NORTH);
-        var a = computer(h, new BlockPos(0, 1, 1), "pc", """
-            sleep(1)
-            out(plug.get("redstone lamp").problem)
-            sleep(2) out(plug.signal("redstone lamp", true)) out(plug.get("redstone lamp").ok)
-            net.receive(3)
-            out(plug.off("redstone lamp"))
-            """);
-        h.startSequence().thenIdle(30).thenExecute(() -> h.assertBlockProperty(lamp, RedstoneLampBlock.LIT, false))
-            .thenWaitUntil(() -> h.assertBlockProperty(lamp, RedstoneLampBlock.LIT, true))
-            .thenWaitUntil(() -> h.assertBlockProperty(lamp, RedstoneLampBlock.LIT, false))
-            .thenWaitUntil(() -> expect(h, a, "nothing here takes power", "true", "true", "true"))
-            .thenSucceed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 600)

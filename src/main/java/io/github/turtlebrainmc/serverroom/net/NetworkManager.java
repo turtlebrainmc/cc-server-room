@@ -106,7 +106,7 @@ public final class NetworkManager {
             if (state.getBlock() instanceof SwitchBlock) switches.add(pos);
             if (state.getBlock() instanceof AttachmentBlock attachment) {
                 network.attachments.add(pos);
-                if (attachment.needsPoe()) network.powered.add(pos);
+                if (attachment.prefersPoe()) network.prefersPoe.add(pos);
             }
             if (state.getBlock() instanceof PoeSwitchBlock) network.poeSwitches.add(pos);
             if (state.getBlock() instanceof AccessPointBlock) network.accessPoints.add(pos);
@@ -129,12 +129,12 @@ public final class NetworkManager {
 
         // Attachments pick ports before computers, so adding a computer never knocks out the WiFi or storage.
         network.freePorts = new LinkedHashMap<>(network.gear);
-        for (var pos : network.powered) {
+        for (var pos : network.prefersPoe) {
             var port = takePoePort(network, pos);
             if (port != null) network.attachmentPorts.put(pos, port);
         }
         for (var pos : network.attachments) {
-            if (network.powered.contains(pos)) continue;
+            if (network.attachmentPorts.containsKey(pos)) continue;
             var port = takePort(network.nearest.get(pos), network.freePorts);
             if (port != null) network.attachmentPorts.put(pos, port);
         }

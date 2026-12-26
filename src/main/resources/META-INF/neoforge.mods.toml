@@ -41,3 +41,10 @@ type = "optional"
 versionRange = "[19.2,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.ccserverroom]]
+modId = "ftbquests"
+type = "optional"
+versionRange = "[2101.1,)"
+ordering = "AFTER"
+side = "BOTH"

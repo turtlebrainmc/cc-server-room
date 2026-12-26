@@ -1,0 +1,9 @@
+{
+	chapter.1000000000000001.title: "&6First Steps"
+	chapter.1000000000000002.title: "Power"
+	quest.1000000000000010.title: "&aDig a &lHole&r"
+	quest.1000000000000010.quest_subtitle: "It has to start somewhere"
+	quest.1000000000000010.quest_desc: ["Get &632 Cobblestone&r.\\n\\nTurtles &6can&r help.", "", "{image:minecraft:textures/a.png width:10 height:10}", "Salt \\& pepper"]
+	quest.1000000000000030.title: "Take a Break"
+	quest.1000000000000040.title: "Dig for Redstone"
+}

@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.UUID;
 
 /** A snapshot of one connected group of cables, switches and routers. */
 public final class Network {
@@ -24,8 +25,8 @@ public final class Network {
     final TreeSet<BlockPos> attachments = new TreeSet<>();
     /** The access points among them. */
     final TreeSet<BlockPos> accessPoints = new TreeSet<>();
-    /** The attachments that only work on a PoE switch. */
-    final TreeSet<BlockPos> powered = new TreeSet<>();
+    /** The attachments that pick a PoE switch first. */
+    final TreeSet<BlockPos> prefersPoe = new TreeSet<>();
     /** Switches that send power down their ports. */
     final TreeSet<BlockPos> poeSwitches = new TreeSet<>();
     /** The switch or router each attachment is plugged into. One that is missing here found no free port. */
@@ -94,6 +95,11 @@ public final class Network {
             given += fuel;
         }
         return given;
+    }
+
+    /** The player who owns the network, or null when nobody does. */
+    public UUID owner() {
+        return router() == null ? null : router().owner();
     }
 
     public Iterable<BlockPos> attachments() {

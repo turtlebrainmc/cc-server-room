@@ -22,7 +22,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Sits against a machine and passes it power from a PoE switch. Right-click works like the button on a real one. */
+/**
+ * Sits against a block and controls it from the network. A machine that takes power gets it from a PoE switch. Anything
+ * else gets a redstone signal, just like a lever in the same spot. Right-click works like the button on a real one.
+ */
 public final class SmartPlugBlock extends PanelBlock {
     /** The light on the front. */
     public enum Light implements StringRepresentable {
@@ -53,7 +56,7 @@ public final class SmartPlugBlock extends PanelBlock {
     }
 
     @Override
-    public boolean needsPoe() {
+    public boolean prefersPoe() {
         return true;
     }
 
@@ -94,15 +97,24 @@ public final class SmartPlugBlock extends PanelBlock {
         return true;
     }
 
-    /** Redstone only reaches the machine behind the plug, and only when a program asked for it. */
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
-        return side == state.getValue(FACING) && level.getBlockEntity(pos) instanceof SmartPlugBlockEntity plug && plug.sendsSignal() ? 15 : 0;
+        return side == state.getValue(FACING) && level.getBlockEntity(pos) instanceof SmartPlugBlockEntity plug ? plug.signalStrength() : 0;
+    }
+
+    /** Like a lever, it also powers the block it sits on, so it reaches whatever touches that block. */
+    @Override
+    protected int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
+        return getSignal(state, level, pos, side);
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         super.onRemove(state, level, pos, next, moved);
-        if (!next.is(this)) level.neighborChanged(pos.relative(state.getValue(FACING).getOpposite()), this, pos);
+        if (!next.is(this)) {
+            var behind = pos.relative(state.getValue(FACING).getOpposite());
+            level.neighborChanged(behind, this, pos);
+            level.updateNeighborsAt(behind, this);
+        }
     }
 }

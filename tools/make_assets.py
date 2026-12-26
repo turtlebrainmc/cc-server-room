@@ -93,6 +93,25 @@ def plug(ring):
 PLUG_LIGHTS = {'off': (150, 156, 168, 255), 'on': (60, 205, 110, 255), 'problem': (240, 160, 40, 255)}
 for light, ring in PLUG_LIGHTS.items(): save(plug(ring), f'block/smart_plug_{light}')
 
+# Quest reader: an open book whose lines light up one after another.
+QR = case((60, 46, 38))
+def reader(frame):
+    im = QR.copy(); d = ImageDraw.Draw(im); on = frame is not None
+    d.rectangle([2, 3, 13, 12], fill=(22, 17, 15, 255))
+    page = (236, 222, 184, 255) if on else (92, 84, 70, 255); shade = (206, 188, 146, 255) if on else (76, 69, 58, 255)
+    d.rectangle([3, 5, 7, 10], fill=page); d.rectangle([8, 5, 12, 10], fill=page)
+    d.line([(4, 4), (6, 4)], fill=page); d.line([(9, 4), (11, 4)], fill=page)
+    d.line([(7, 5), (7, 11)], fill=shade); d.line([(8, 5), (8, 11)], fill=shade)
+    for i, (x, y) in enumerate([(4, 6), (4, 8), (9, 6), (9, 8)]):
+        ink = (72, 64, 54, 255) if not on else (60, 170, 90, 255) if frame % 8 // 2 >= i else (150, 134, 104, 255)
+        d.line([(x, y), (x + 2, y)], fill=ink)
+    linked(d, (14, 14), frame)
+    return im
+save(reader(None), 'block/quest_reader_front')
+strip = Image.new('RGBA', (16, 16 * 8))
+for f in range(8): strip.paste(reader(f), (0, 16 * f))
+save(strip, 'block/quest_reader_front_on'); put(f'{A}/textures/block/quest_reader_front_on.png.mcmeta', {'animation': {'frametime': 6}})
+
 # AE2 gateway: a crystal between a data arrow and a storage arrow.
 def gateway(frame):
     im = GW.copy(); d = ImageDraw.Draw(im); on = frame is not None
@@ -154,13 +173,14 @@ for name, (fn, ports) in GEAR.items():
     put(f'{A}/blockstates/{name}.json', {'variants': {
         f'facing={f},lit={str(l).lower()},ports={n}': {'model': f'{M}block/{name}' + (f'_{n}' if l else ''), **({'y': y} if y else {})}
         for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for l in (False, True) for n in range(ports + 1)}})
-for on in ('', '_on'):
-    put(f'{A}/models/block/ae2_gateway{on}.json', {'parent': 'minecraft:block/orientable', 'textures': {
-        'top': M + 'block/gear_top', 'front': f'{M}block/ae2_gateway_front{on}', 'side': M + 'block/gear_side'}})
-put(f'{A}/models/item/ae2_gateway.json', {'parent': M + 'block/ae2_gateway_on'})
-put(f'{A}/blockstates/ae2_gateway.json', {'variants': {
-    f'facing={f},lit={str(l).lower()}': {'model': M + 'block/ae2_gateway' + ('_on' if l else ''), **({'y': y} if y else {})}
-    for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for l in (False, True)}})
+for name in ('ae2_gateway', 'quest_reader'):
+    for on in ('', '_on'):
+        put(f'{A}/models/block/{name}{on}.json', {'parent': 'minecraft:block/orientable', 'textures': {
+            'top': M + 'block/gear_top', 'front': f'{M}block/{name}_front{on}', 'side': M + 'block/gear_side'}})
+    put(f'{A}/models/item/{name}.json', {'parent': f'{M}block/{name}_on'})
+    put(f'{A}/blockstates/{name}.json', {'variants': {
+        f'facing={f},lit={str(l).lower()}': {'model': f'{M}block/{name}' + ('_on' if l else ''), **({'y': y} if y else {})}
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for l in (False, True)}})
 for tail in ('', '_powered'):
     for n in [''] + [f'_{n}' for n in range(9)]:
         put(f'{A}/models/block/poe_switch{n}{tail}.json', {'parent': 'minecraft:block/orientable', 'textures': {
@@ -228,7 +248,8 @@ lang = {'itemGroup.ccserverroom': 'CC: Server Room', 'block.ccserverroom.router'
         'block.ccserverroom.poe_switch': 'PoE Switch', 'block.ccserverroom.smart_plug': 'Smart Plug',
         'message.ccserverroom.poe': 'Power stored: %s of %s FE', 'message.ccserverroom.plug_on': '%s is on',
         'message.ccserverroom.plug_off': '%s is off', 'message.ccserverroom.plug_problem': 'Problem: %s',
-        'block.ccserverroom.ae2_gateway': 'AE2 Gateway', 'message.ccserverroom.ae2_online': 'AE2: connected, %s types stored',
+        'block.ccserverroom.ae2_gateway': 'AE2 Gateway', 'block.ccserverroom.quest_reader': 'Quest Reader',
+        'message.ccserverroom.quests_online': 'Quests: %s of %s done', 'message.ccserverroom.quests_offline': 'Quests: %s', 'message.ccserverroom.ae2_online': 'AE2: connected, %s types stored',
         'message.ccserverroom.ae2_offline': 'AE2: %s', 'message.ccserverroom.block_no_port': 'This block has no free port. Add a switch.',
         'message.ccserverroom.access_points': 'Access points: %s', 'message.ccserverroom.wifi_device': ' - %s (WiFi %s%%)',
         'message.ccserverroom.offline': 'Offline: %s', 'message.ccserverroom.online': 'Online: %s',
@@ -238,6 +259,7 @@ lang = {'itemGroup.ccserverroom': 'CC: Server Room', 'block.ccserverroom.router'
 def item(i): return {'item': i}
 def tag(t): return {'tag': t}
 IF_AE2 = {'neoforge:conditions': [{'type': 'neoforge:mod_loaded', 'modid': 'ae2'}]}
+IF_QUESTS = {'neoforge:conditions': [{'type': 'neoforge:mod_loaded', 'modid': 'ftbquests'}]}
 def recipe(name, pattern, key, count=1, group=None, extra={}):
     put(f'{D}/recipe/{name}.json', {**extra, 'type': 'minecraft:crafting_shaped', 'category': 'redstone', **({'group': group} if group else {}),
         'pattern': pattern, 'key': key, 'result': {'id': M + name, 'count': count}})
@@ -267,6 +289,8 @@ loot('poe_switch')
 loot('smart_plug', [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:custom_name']}])
 recipe('ae2_gateway', ['PIP', ' S '], {'P': item('ae2:engineering_processor'), 'I': item('ae2:interface'), 'S': item(M + 'switch')}, extra=IF_AE2)
 loot('ae2_gateway', extra=IF_AE2)
+recipe('quest_reader', [' B ', 'CPC'], {'B': item('minecraft:book'), 'C': CABLE, 'P': tag('computercraft:computer')}, extra=IF_QUESTS)
+loot('quest_reader', extra=IF_QUESTS)
 for kind in ('turtle', 'pocket'):
     put(f'{D}/computercraft/{kind}_upgrade/wifi_card.json', {'type': M + 'wifi_card', 'item': M + 'wifi_card'})
 loot('router', [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['minecraft:custom_name']}])
@@ -274,11 +298,11 @@ cables = [f'{M}{c}_ethernet_cable' for c in COLORS]
 put(f'{D}/tags/item/ethernet_cables.json', {'values': cables})
 put(f'{D}/tags/block/ethernet_cables.json', {'values': cables})
 put(f'{D}/tags/block/network_devices.json', {'values': ['#computercraft:computer', '#computercraft:turtle']})
-put(f'{R}/data/minecraft/tags/block/mineable/pickaxe.json', {'values': [M + 'router', M + 'switch', M + 'access_point', M + 'poe_switch', M + 'smart_plug', {'id': M + 'ae2_gateway', 'required': False}]})
+put(f'{R}/data/minecraft/tags/block/mineable/pickaxe.json', {'values': [M + 'router', M + 'switch', M + 'access_point', M + 'poe_switch', M + 'smart_plug', {'id': M + 'ae2_gateway', 'required': False}, {'id': M + 'quest_reader', 'required': False}]})
 put(f'{A}/lang/en_us.json', lang)
 
-sheet = Image.new('RGB', (16 * 12 * 13, 16 * 12), (140, 140, 140))
-for i, (n, f) in enumerate([('switch_front', 0), ('switch_front_1', 0), ('switch_front_5', 2), ('switch_front_8', 0), ('router_front_2', 0), ('access_point_on', 4), ('ae2_gateway_front_on', 0), ('poe_switch_front', 0), ('poe_switch_front_5_powered', 0), ('smart_plug_on', 0), ('smart_plug_problem', 0), ('smart_plug_off', 0)]):
+sheet = Image.new('RGB', (16 * 12 * 15, 16 * 12), (140, 140, 140))
+for i, (n, f) in enumerate([('switch_front', 0), ('switch_front_1', 0), ('switch_front_5', 2), ('switch_front_8', 0), ('router_front_2', 0), ('access_point_on', 4), ('ae2_gateway_front_on', 0), ('poe_switch_front', 0), ('poe_switch_front_5_powered', 0), ('smart_plug_on', 0), ('smart_plug_problem', 0), ('smart_plug_off', 0), ('quest_reader_front', 0), ('quest_reader_front_on', 4)]):
     im = Image.open(f'{A}/textures/block/{n}.png').crop((0, 16 * f, 16, 16 * f + 16)).resize((184, 184), 0); sheet.paste(im, (i * 192 + 4, 4))
-im = Image.open(f'{A}/textures/item/wifi_card.png').resize((184, 184), 0); sheet.paste(im, (12 * 192 + 4, 4), im)
+im = Image.open(f'{A}/textures/item/wifi_card.png').resize((184, 184), 0); sheet.paste(im, (14 * 192 + 4, 4), im)
 os.makedirs('build', exist_ok=True); sheet.save('build/textures.png')

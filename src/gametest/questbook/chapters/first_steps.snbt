@@ -1,0 +1,12 @@
+{
+	filename: "first_steps"
+	group: ""
+	id: "1000000000000001"
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{  id: "1000000000000010" rewards: [{ id: "100000000000001F" type: "xp" xp: 10 }] tasks: [{ id: "1000000000000011" item: { count: 1 id: "minecraft:cobblestone" } count: 32L type: "item" } { id: "1000000000000012" type: "checkmark" }] x: 0.0d y: 0.0d }
+		{ dependencies: ["1000000000000010"] id: "1000000000000020" rewards: [{ id: "100000000000002F" type: "xp" xp: 10 }] tasks: [{ id: "1000000000000021" item: { count: 1 id: "minecraft:furnace" } type: "item" }] x: 0.0d y: 0.0d }
+		{ optional: true id: "1000000000000030" rewards: [{ id: "100000000000003F" type: "xp" xp: 10 }] tasks: [{ id: "1000000000000031" type: "checkmark" }] x: 0.0d y: 0.0d }
+	]
+}

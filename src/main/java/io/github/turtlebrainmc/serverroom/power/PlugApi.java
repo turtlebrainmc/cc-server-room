@@ -1,5 +1,6 @@
 package io.github.turtlebrainmc.serverroom.power;
 
+import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.IComputerSystem;
 import dan200.computercraft.api.lua.ILuaAPI;
 import dan200.computercraft.api.lua.LuaException;
@@ -57,7 +58,8 @@ public final class PlugApi implements ILuaAPI {
         var out = new HashMap<String, Object>();
         out.put("name", plug.name() != null ? plug.name() : key);
         out.put("on", plug.isOn());
-        out.put("signal", plug.usesSignal());
+        out.put("signal", plug.signalStrength());
+        out.put("mode", plug.takesPower() ? "power" : "redstone");
         out.put("power", plug.power());
         var problem = plug.problem();
         out.put("ok", problem == null);
@@ -72,7 +74,7 @@ public final class PlugApi implements ILuaAPI {
         return out;
     }
 
-    /** plug.list(): every plug, as { name, machine, on, ok, problem, power, stored, capacity, signal }, or nil and why not. */
+    /** plug.list(): every plug, as { name, machine, mode, on, ok, problem, power, stored, capacity, signal }, or nil and why not. */
     @LuaFunction(mainThread = true)
     public final Object[] list() {
         var all = plugs();
@@ -113,11 +115,21 @@ public final class PlugApi implements ILuaAPI {
         });
     }
 
-    /** plug.signal(name, use): whether the plug also gives its machine a redstone signal while it is on. */
+    /**
+     * plug.signal(name, strength): the redstone signal to give while the plug is on, as true, false or 0 to 15. Leave it
+     * out to let the plug decide again: full strength for blocks that take no power, and none for machines that do.
+     */
     @LuaFunction(mainThread = true)
-    public final Object[] signal(String name, boolean use) throws LuaException {
+    public final Object[] signal(IArguments args) throws LuaException {
+        var name = args.getString(0);
+        var value = args.get(1);
+        Integer strength;
+        if (value == null) strength = null;
+        else if (value instanceof Boolean use) strength = use ? 15 : 0;
+        else if (value instanceof Number n && n.intValue() >= 0 && n.intValue() <= 15) strength = n.intValue();
+        else throw new LuaException("strength must be true, false or 0 to 15");
         return with(name, true, (plug, all) -> {
-            plug.setSignal(use);
+            plug.setSignal(strength);
             return new Object[]{ true };
         });
     }

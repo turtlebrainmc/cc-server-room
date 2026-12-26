@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "ccserverroom:block/gear_top",
+    "front": "ccserverroom:block/quest_reader_front_on",
+    "side": "ccserverroom:block/gear_side"
+  }
+}

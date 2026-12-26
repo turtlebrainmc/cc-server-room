@@ -14,6 +14,14 @@ repositories {
         content { includeGroup 'cc.tweaked' }
     }
     mavenCentral()
+    maven {
+        url = 'https://maven.ftb.dev/releases'
+        content { includeGroup 'dev.ftb.mods' }
+    }
+    maven {
+        url = 'https://maven.architectury.dev'
+        content { includeGroup 'dev.architectury' }
+    }
 }
 
 sourceSets { gametest { compileClasspath += main.output; runtimeClasspath += main.output } }
@@ -39,6 +47,7 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
+            gameDirectory = file('runs/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', 'ccserverroom'
         }
     }
@@ -51,6 +60,18 @@ dependencies {
     // AE2 is optional. Run the tests with -PnoAe2 to check that the mod works without it.
     compileOnly "org.appliedenergistics:appliedenergistics2:$ae2_version"
     if (!project.hasProperty('noAe2')) runtimeOnly "org.appliedenergistics:appliedenergistics2:$ae2_version"
+    // FTB Quests is optional too. Leave it out with -PnoQuests.
+    compileOnly("dev.ftb.mods:ftb-quests-neoforge:$ftb_quests_version") { transitive = false }
+    compileOnly("dev.ftb.mods:ftb-teams-neoforge:$ftb_teams_version") { transitive = false }
+    compileOnly("dev.ftb.mods:ftb-library-neoforge:$ftb_library_version") { transitive = false }
+    compileOnly("dev.architectury:architectury-neoforge:$architectury_version") { transitive = false }
+    if (!project.hasProperty('noQuests')) {
+        runtimeOnly("dev.ftb.mods:ftb-quests-neoforge:$ftb_quests_version") { transitive = false }
+        runtimeOnly("dev.ftb.mods:ftb-teams-neoforge:$ftb_teams_version") { transitive = false }
+        runtimeOnly("dev.ftb.mods:ftb-library-neoforge:$ftb_library_version") { transitive = false }
+        runtimeOnly("dev.ftb.mods:ftb-xmod-compat-neoforge:$ftb_xmod_version") { transitive = false }
+        runtimeOnly("dev.architectury:architectury-neoforge:$architectury_version") { transitive = false }
+    }
 }
 configurations {
     gametestCompileOnly.extendsFrom compileOnly
@@ -60,6 +81,11 @@ configurations {
 // Run the tests with -PmekanismJar=/path/to/Mekanism.jar to check smart plugs on a real machine from another mod.
 if (project.hasProperty('mekanismJar')) dependencies { gametestRuntimeOnly files(mekanismJar); gametestCompileOnly files(mekanismJar) }
 else sourceSets.gametest.java.exclude '**/MekanismTests.java'
+if (project.hasProperty('questBook')) {
+    sourceSets.gametest.java.exclude '**/QuestTests.java'
+    if (project.hasProperty('questBookMod')) dependencies { gametestRuntimeOnly files(questBookMod) }
+} else sourceSets.gametest.java.exclude '**/PackBookTests.java'
+if (project.hasProperty('noQuests')) sourceSets.gametest.java.exclude '**/QuestTests.java'
 if (project.hasProperty('noAe2')) sourceSets.gametest.java.exclude '**/Ae2Tests.java'
 
 processResources {
@@ -68,3 +94,11 @@ processResources {
 }
 jar { from('LICENSE') }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// The small quest book that the tests use.
+tasks.register('copyQuestBook', Sync) {
+    // -PquestBook=/path/to/config/ftbquests/quests tries the reader on a real modpack's book instead.
+    from project.findProperty('questBook') ?: 'src/gametest/questbook'
+    into 'runs/gametest/config/ftbquests/quests'
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn 'copyQuestBook' }

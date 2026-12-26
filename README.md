@@ -2,13 +2,13 @@
 
 Real networking for ComputerCraft. Connect computers and turtles with routers, switches, Ethernet cable and WiFi, then talk by name with one line of Lua.
 
-**Early development.** Version 0.4.0 has wired networks, WiFi, AE2 storage access and power over Ethernet.
+**Early development.** Version 0.5.0 has wired networks, WiFi, AE2 storage access, power over Ethernet and a quest book reader.
 
-Needs Minecraft 1.21.1, NeoForge 21.1 or newer, and CC: Tweaked 1.113.1 or newer. Applied Energistics 2 is optional and adds the AE2 gateway. Install it on both the server and every player's game.
+Needs Minecraft 1.21.1, NeoForge 21.1 or newer, and CC: Tweaked 1.113.1 or newer. Applied Energistics 2 and FTB Quests are optional. They add the AE2 gateway and the quest reader. Install it on both the server and every player's game.
 
 ## Download
 
-[Download cc-server-room-1.21.1-0.4.0.jar](https://github.com/turtlebrainmc/cc-server-room/raw/main/downloads/cc-server-room-1.21.1-0.4.0.jar) and put it in your `mods` folder. This is an early test version, so back up any world you care about.
+[Download cc-server-room-1.21.1-0.5.0.jar](https://github.com/turtlebrainmc/cc-server-room/raw/main/downloads/cc-server-room-1.21.1-0.5.0.jar) and put it in your `mods` folder. This is an early test version, so back up any world you care about.
 
 ## Build a network
 
@@ -46,11 +46,20 @@ Computers on a cable and the owner's own turtles and pocket computers can use st
 
 The plug passes power to the machine behind it. Its ring is green when it works, amber when something is wrong and grey when it's off. Right-click it to switch it on or off.
 
+**On anything that takes no power, a plug is a redstone lever** you can flip from Lua. Put it anywhere a lever would go: on a lamp, a door, a piston, or a wall with redstone behind it. This works on an ordinary switch too, with no power needed. Plugs start out on, so think before putting one on TNT.
+
 - Each port sends up to 256 FE per tick, so big machines still need proper power cables.
-- A plug always takes a port on a PoE switch. Ordinary switches and routers send no power.
+- A plug takes a port on a PoE switch when there is one. Ordinary switches and routers send no power, only redstone control.
 - Turtles plugged into a PoE switch recharge by themselves, for 200 FE per block of movement.
 - Many machines hold power of their own, so one may keep running for a while after its plug turns off. `plug.signal` can help if the machine responds to redstone.
 - A plug names itself after its machine. Rename it from Lua or in an anvil.
+
+## Read the quest book
+
+1. Place a **quest reader** touching your Ethernet cable, switch or router. It uses one port.
+2. That's all. It reads the FTB Quests book of whoever placed the router, and their team.
+
+Computers can see what's next, what each quest needs and what's finished. It only reads. Quests still complete the normal way, so for most item quests a player has to pick the items up.
 
 ## Lua commands
 
@@ -96,12 +105,39 @@ Smart plugs add these. WiFi guests can't use them:
 
 | Command | Returns |
 | --- | --- |
-| `plug.list()` | a list of `{ name, machine, on, ok, problem, power, stored, capacity, signal }` |
+| `plug.list()` | a list of `{ name, machine, mode, on, ok, problem, power, stored, capacity, signal }` |
 | `plug.get(name)` | the same table for one plug |
 | `plug.on(name)`, `plug.off(name)` | `true` |
 | `plug.power(name)` | FE per tick over the last second |
-| `plug.signal(name, true)` | `true`; the machine now also gets a redstone signal while the plug is on |
+| `plug.signal(name, strength)` | `true`; the redstone signal while on: `true`, `false` or 0 to 15. Leave the strength out to go back to normal |
 | `plug.rename(name, newName)` | `true` |
+
+A quest reader adds these. WiFi guests can't use them:
+
+| Command | Returns |
+| --- | --- |
+| `quests.next([limit], [chapter])` | quests to work on now with their tasks, and how many there are in all |
+| `quests.get(title or id)` | everything about one quest: tasks, description, what it still needs, rewards |
+| `quests.find(text)` | quests with this in the title, and how many there are in all |
+| `quests.chapters()` | a list of `{ title, id, done, total, open, progress }` |
+| `quests.rewards()` | finished quests with rewards waiting |
+| `quests.status()` | a table: `online`, `problem`, `done`, `total`, `progress` |
+
+Each quest has `title`, `id`, `chapter`, `done`, `open`, `optional`, `progress` and `reward`. Each task has `type`, `title`, `done`, `progress` and `count`, and item tasks add `item`, `options` and `consumes`. When a quest is finished, every computer on the network gets a `quest_done` event with its title and id.
+
+This lists what is missing for the next quests, using AE2 storage:
+
+```lua
+for _, quest in ipairs(quests.next(5)) do
+  print(quest.title)
+  for _, task in ipairs(quest.tasks) do
+    if task.item and not task.done then
+      local have = ae.count(task.item) or 0
+      print("  " .. task.item .. ": " .. have .. " of " .. task.count)
+    end
+  end
+end
+```
 
 This runs a smelter only while there is iron to smelt:
 
@@ -118,6 +154,7 @@ Like all ComputerCraft events, messages that arrive during `sleep` are lost. Use
 
 ## Changes
 
+- **0.5.0:** Quest reader and the `quests` commands. Smart plugs work as redstone levers on anything that takes no power, even without PoE.
 - **0.4.0:** PoE switch, smart plug and the `plug` commands. Turtles recharge on a PoE switch. Fixed `ae.count` giving an old number right after moving items.
 - **0.3.0:** AE2 gateway and the `ae` commands. Turtles fall back to WiFi when a switch they touch is full.
 - **0.2.0:** WiFi: access point, WiFi card, passwords. Fixed a moment of "still connecting" after a turtle moves.
@@ -130,6 +167,6 @@ Like all ComputerCraft events, messages that arrive during `sleep` are lost. Use
 
 ## Building
 
-`gradle build` makes the mod file in `build/libs`. `gradle runGameTestServer` runs the tests with real ComputerCraft computers and a real ME network. Add `-PnoAe2` to test without AE2, or `-PmekanismJar=/path/to/Mekanism.jar` to run a real Mekanism smelter from a plug. `python3 tools/make_assets.py` redraws the art and rewrites the recipes.
+`gradle build` makes the mod file in `build/libs`. `gradle runGameTestServer` runs the tests with real ComputerCraft computers and a real ME network. Add `-PnoAe2` or `-PnoQuests` to test without those mods. `-PquestBook=/path/to/config/ftbquests/quests` reads a real modpack's book. Use `-PmekanismJar=/path/to/Mekanism.jar` to run a real Mekanism smelter from a plug. `python3 tools/make_assets.py` redraws the art and rewrites the recipes.
 
 Written with help from Claude. MIT license.

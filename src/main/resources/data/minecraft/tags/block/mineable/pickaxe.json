@@ -8,6 +8,10 @@
     {
       "id": "ccserverroom:ae2_gateway",
       "required": false
+    },
+    {
+      "id": "ccserverroom:quest_reader",
+      "required": false
     }
   ]
 }

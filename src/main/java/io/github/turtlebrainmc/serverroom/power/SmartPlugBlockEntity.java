@@ -19,14 +19,16 @@ import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
-/** Moves power from the PoE switch this plug is wired to into the machine behind it. */
+/** Moves power from the PoE switch this plug is wired to into the machine behind it, or gives it a redstone signal. */
 public final class SmartPlugBlockEntity extends BlockEntity {
     private static final int LIGHT_CHECK_TICKS = 10;
     private static final int MEASURE_TICKS = 20;
 
     private String name;
     private boolean on = true;
-    private boolean signal;
+    /** The redstone strength a program picked, or null to act as a lever on blocks that take no power. */
+    private Integer chosenSignal;
+    private int signalStrength;
     private int ticks;
     private long measured;
     private double power;
@@ -68,11 +70,19 @@ public final class SmartPlugBlockEntity extends BlockEntity {
 
     /** Why the plug is not doing its job, or null when all is well. */
     String problem() {
+        var network = NetworkManager.of((ServerLevel) level).networkAt(worldPosition);
+        if (network.portOf(worldPosition) == null) return "no free port, add a switch";
+        if (level.getBlockState(machinePos()).isAir()) return "nothing is behind it";
+        if (!takesPower()) return null;
         var source = source();
         if (source == null) return "needs a free port on a PoE switch";
-        var input = machine();
-        if (input == null || !input.canReceive()) return signal ? null : "nothing here takes power";
         return source.stored() == 0 ? "the PoE switch has no power" : null;
+    }
+
+    /** Whether the block behind takes power, rather than a redstone signal. */
+    boolean takesPower() {
+        var input = machine();
+        return input != null && input.canReceive();
     }
 
     boolean isOn() {
@@ -102,24 +112,31 @@ public final class SmartPlugBlockEntity extends BlockEntity {
         changed();
     }
 
-    boolean usesSignal() {
-        return signal;
-    }
-
-    void setSignal(boolean signal) {
-        if (this.signal == signal) return;
-        this.signal = signal;
+    /** @param strength 0 to 15 while the plug is on, or null to decide by itself */
+    void setSignal(Integer strength) {
+        chosenSignal = strength;
         changed();
     }
 
-    boolean sendsSignal() {
-        return on && signal;
+    /** The redstone signal going out right now. */
+    int signalStrength() {
+        return signalStrength;
     }
 
     private void changed() {
         setChanged();
+        updateSignal();
         updateLight();
+    }
+
+    /** Works out the signal again, and tells the block behind and everything touching it when it changed. */
+    private void updateSignal() {
+        var next = !on ? 0 : chosenSignal != null ? chosenSignal : takesPower() ? 0 : 15;
+        if (next == signalStrength) return;
+        signalStrength = next;
+        setChanged();
         level.neighborChanged(machinePos(), getBlockState().getBlock(), worldPosition);
+        level.updateNeighborsAt(machinePos(), getBlockState().getBlock());
     }
 
     private void updateLight() {
@@ -132,7 +149,10 @@ public final class SmartPlugBlockEntity extends BlockEntity {
     void serverTick(ServerLevel level) {
         if (on) movePower();
         ticks++;
-        if (ticks % LIGHT_CHECK_TICKS == 0) updateLight();
+        if (ticks % LIGHT_CHECK_TICKS == 0) {
+            updateSignal();
+            updateLight();
+        }
         if (ticks >= MEASURE_TICKS) {
             power = (double) measured / MEASURE_TICKS;
             measured = 0;
@@ -155,7 +175,8 @@ public final class SmartPlugBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         if (name != null) tag.putString("PlugName", name);
         tag.putBoolean("On", on);
-        tag.putBoolean("Signal", signal);
+        if (chosenSignal != null) tag.putInt("ChosenSignal", chosenSignal);
+        tag.putInt("Signal", signalStrength);
     }
 
     @Override
@@ -163,7 +184,8 @@ public final class SmartPlugBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         name = tag.contains("PlugName") ? tag.getString("PlugName") : null;
         on = !tag.contains("On") || tag.getBoolean("On");
-        signal = tag.getBoolean("Signal");
+        chosenSignal = tag.contains("ChosenSignal") ? tag.getInt("ChosenSignal") : null;
+        signalStrength = tag.getInt("Signal");
     }
 
     /** An anvil name becomes the plug's name. */

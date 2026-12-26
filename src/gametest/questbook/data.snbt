@@ -1,0 +1,6 @@
+{
+	default_autoclaim_rewards: "disabled"
+	default_consume_items: false
+	progression_mode: "flexible"
+	version: 13
+}

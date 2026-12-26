@@ -116,6 +116,8 @@ public final class Photo {
             level.setBlockAndUpdate(new BlockPos(i * 2 - 2, y + 3, 0), plug.setValue(light, lights[i])
                 .setValue(io.github.turtlebrainmc.serverroom.power.SmartPlugBlock.FACING, Direction.SOUTH));
         }
+        level.setBlockAndUpdate(new BlockPos(1, y, 0), io.github.turtlebrainmc.serverroom.quests.QuestsModule.READER.get().defaultBlockState()
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH).setValue(BlockStateProperties.LIT, true));
         for (var p : server.getPlayerList().getPlayers()) p.teleportTo(level, 0.5, y + 0.4, 4.4, 180, 6);
     }
 

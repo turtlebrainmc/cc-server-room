@@ -1,0 +1,10 @@
+{
+	filename: "power"
+	group: ""
+	id: "1000000000000002"
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{  id: "1000000000000040" rewards: [{ id: "100000000000004F" type: "xp" xp: 10 }] tasks: [{ id: "1000000000000041" item: { count: 1 id: "minecraft:redstone" } count: 5L type: "item" }] x: 0.0d y: 0.0d }
+	]
+}
