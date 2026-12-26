@@ -1,0 +1,8 @@
+questbuddy finds quests that your AE2 storage already has the items for, drops the items on you, and celebrates when the quest is done.
+
+You need a quest reader and an AE2 gateway on this computer's network. You have to be in WiFi range or near the gateway, with room in your pack.
+
+Add your own lines to quips.txt (finished quests) and drops.txt (deliveries), one per line. %s becomes the quest's name.
+
+To start it by itself, put this in startup.lua:
+shell.run("questbuddy")

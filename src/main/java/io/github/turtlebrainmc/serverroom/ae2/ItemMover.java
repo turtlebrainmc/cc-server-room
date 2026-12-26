@@ -90,6 +90,14 @@ final class ItemMover {
         return new Result(moved, moved == 0 ? "none in storage" : moved < count ? "ran out" : null);
     }
 
+    /** Takes up to this many of one item out of storage. Can come back smaller, or empty. */
+    static ItemStack take(GatewayBlockEntity gateway, AEItemKey key, int count) {
+        if (count <= 0) return ItemStack.EMPTY;
+        var grid = gateway.grid();
+        var taken = StorageHelper.poweredExtraction(grid.getEnergyService(), grid.getStorageService().getInventory(), key, count, gateway.source());
+        return taken <= 0 ? ItemStack.EMPTY : key.toStack((int) taken);
+    }
+
     private static void putBack(GatewayBlockEntity gateway, ItemStack stack) {
         var grid = gateway.grid();
         var stored = grid.getStorageService().getInventory()

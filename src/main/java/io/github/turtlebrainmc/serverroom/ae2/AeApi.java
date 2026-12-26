@@ -10,10 +10,14 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
 import io.github.turtlebrainmc.serverroom.ServerRoom;
+import io.github.turtlebrainmc.serverroom.net.Delivery;
 import io.github.turtlebrainmc.serverroom.net.NetApi;
+import io.github.turtlebrainmc.serverroom.net.Network;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -54,14 +58,21 @@ public final class AeApi implements ILuaAPI {
         if (net == null) return new Storage(null, null, "still starting");
         var access = net.fullAccess("storage");
         if (access.problem() != null) return new Storage(null, net, access.problem());
+        var found = findGateway(computer.getLevel(), access.network());
+        return new Storage(found.gateway, net, found.problem);
+    }
+
+    record Found(GatewayBlockEntity gateway, String problem) {}
+
+    /** The first working gateway on a network, or why there is none. */
+    static Found findGateway(ServerLevel level, Network network) {
         var problem = "no AE2 gateway on this network";
-        for (var pos : access.network().attachments()) {
-            if (!computer.getLevel().isLoaded(pos)) continue;
-            if (!(computer.getLevel().getBlockEntity(pos) instanceof GatewayBlockEntity gateway)) continue;
-            problem = access.network().serves(pos) ? gateway.problem() : "the AE2 gateway has no free port, add a switch";
-            if (problem == null) return new Storage(gateway, net, null);
+        for (var pos : network.attachments()) {
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof GatewayBlockEntity gateway)) continue;
+            problem = network.serves(pos) ? gateway.problem() : "the AE2 gateway has no free port, add a switch";
+            if (problem == null) return new Found(gateway, null);
         }
-        return new Storage(null, net, problem);
+        return new Found(null, problem);
     }
 
     private static Object[] fail(String reason) {
@@ -193,6 +204,47 @@ public final class AeApi implements ILuaAPI {
         service.invalidateCache();
         if (result.moved() == 0) return fail(result.problem());
         return result.problem() == null ? new Object[]{ result.moved() } : new Object[]{ result.moved(), result.problem() };
+    }
+
+    /**
+     * ae.drop(item, [count]): how many were dropped on the network's owner, and a reason when it was fewer than asked. They
+     * have to be in WiFi range or near the gateway, with room in their pack.
+     */
+    @LuaFunction(value = "drop", mainThread = true)
+    public final Object[] dropItems(String item, Optional<Integer> count) throws LuaException {
+        var id = parse(item);
+        var amount = amount(count, 1, MAX_MOVE);
+        var storage = storage();
+        if (storage.problem != null) return fail(storage.problem);
+        if (storage.net.isTooFast()) return fail("too many requests, slow down");
+        var network = storage.net.fullAccess("storage").network();
+        var player = Delivery.owner(computer.getLevel().getServer(), network);
+        var problem = Delivery.problem(player, network, storage.gateway.getBlockPos());
+        if (problem != null) return fail(problem);
+
+        var service = storage.gateway.grid().getStorageService();
+        service.invalidateCache();
+        var stacks = new ArrayList<ItemStack>();
+        var pack = new Delivery.Pack(player);
+        var moved = 0;
+        String shortfall = null;
+        for (var entry : List.copyOf(service.getCachedInventory().keySet())) {
+            if (!(entry instanceof AEItemKey key) || !key.getId().equals(id)) continue;
+            while (moved < amount && shortfall == null) {
+                var want = Math.min(amount - moved, key.getMaxStackSize());
+                var fits = want - pack.add(key.toStack(want));
+                if (fits < want) shortfall = "your pack is full";
+                var taken = ItemMover.take(storage.gateway, key, fits);
+                if (taken.isEmpty()) break;
+                stacks.add(taken);
+                moved += taken.getCount();
+                if (taken.getCount() < fits) break;
+            }
+        }
+        service.invalidateCache();
+        Delivery.drop(player, stacks);
+        if (moved == 0) return fail(shortfall != null ? shortfall : "none in storage");
+        return moved == amount ? new Object[]{ moved } : new Object[]{ moved, shortfall != null ? shortfall : "ran out" };
     }
 
     /** ae.crafting(item): how many are on order. It goes back to 0 when they are all done. */

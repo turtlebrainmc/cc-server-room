@@ -57,7 +57,7 @@ public class Ae2Tests {
     }
 
     /** Router, gateway, endless power and a drive with one 1k cell, all touching in a row. */
-    private static void build(GameTestHelper h, UUID owner) {
+    static void build(GameTestHelper h, UUID owner) {
         ownedRouter(h, ROUTER, owner, "Tester");
         h.setBlock(GATEWAY, Ae2Module.GATEWAY.get());
         h.setBlock(POWER, ae("creative_energy_cell"));
@@ -70,13 +70,13 @@ public class Ae2Tests {
         return node == null ? null : node.getGrid();
     }
 
-    private static void store(GameTestHelper h, ItemStack stack) {
+    static void store(GameTestHelper h, ItemStack stack) {
         var stored = grid(h).getStorageService().getInventory()
             .insert(AEItemKey.of(stack), stack.getCount(), Actionable.MODULATE, IActionSource.empty());
         h.assertTrue(stored == stack.getCount(), "test setup could not store " + stack);
     }
 
-    private static long stored(GameTestHelper h, Item item) {
+    static long stored(GameTestHelper h, Item item) {
         long total = 0;
         for (var entry : grid(h).getStorageService().getInventory().getAvailableStacks()) {
             if (entry.getKey() instanceof AEItemKey key && key.getItem() == item) total += entry.getLongValue();

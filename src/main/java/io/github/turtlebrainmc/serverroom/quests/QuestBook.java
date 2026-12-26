@@ -1,5 +1,6 @@
 package io.github.turtlebrainmc.serverroom.quests;
 
+import dev.ftb.mods.ftbquests.integration.item_filtering.ItemMatchingSystem;
 import dev.ftb.mods.ftbquests.quest.Chapter;
 import dev.ftb.mods.ftbquests.quest.Quest;
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
@@ -9,10 +10,15 @@ import dev.ftb.mods.ftbquests.quest.task.ItemTask;
 import dev.ftb.mods.ftbquests.quest.task.Task;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -22,9 +28,10 @@ import java.util.WeakHashMap;
 
 /** One team's view of the quest book. */
 record QuestBook(ServerQuestFile file, TeamData team, UUID player) {
-    private static final int MOST_OPTIONS = 20;
-    /** Kept because a filter can mean checking every item in the game. Reloading the book makes new tasks. */
-    private static final Map<ItemTask, List<String>> OPTIONS = new WeakHashMap<>();
+    private static final int MOST_EXAMPLES = 20;
+    // Reloading the book makes new tasks, so these empty themselves.
+    private static final Map<ItemTask, List<String>> EXAMPLES = new WeakHashMap<>();
+    private static final Map<ItemTask, Map<Item, Boolean>> ACCEPTS = new WeakHashMap<>();
 
     /** Why there is no book to read, or null when there is one. */
     static String problem(UUID owner) {
@@ -104,14 +111,18 @@ record QuestBook(ServerQuestFile file, TeamData team, UUID player) {
 
     /** The summary plus what to do. */
     Map<String, Object> withTasks(Quest quest) {
+        return withTasks(quest, false);
+    }
+
+    private Map<String, Object> withTasks(Quest quest, boolean examples) {
         var out = summary(quest);
-        out.put("tasks", quest.getTasksAsList().stream().map(this::task).toList());
+        out.put("tasks", quest.getTasksAsList().stream().map(task -> task(task, examples)).toList());
         return out;
     }
 
     /** Everything about one quest. */
     Map<String, Object> full(Quest quest) {
-        var out = withTasks(quest);
+        var out = withTasks(quest, true);
         var subtitle = QuestText.plain(quest.getRawSubtitle());
         if (!subtitle.isEmpty()) out.put("subtitle", subtitle);
         out.put("description", QuestText.description(quest.getRawDescription(), quest.holderLookup()));
@@ -120,7 +131,8 @@ record QuestBook(ServerQuestFile file, TeamData team, UUID player) {
         return out;
     }
 
-    private Map<String, Object> task(Task task) {
+    /** @param examples whether to work out what a task for a whole kind of item accepts */
+    private Map<String, Object> task(Task task, boolean examples) {
         var out = new HashMap<String, Object>();
         var type = task.getType().getTypeId();
         out.put("type", type.getNamespace().equals("ftbquests") ? type.getPath() : type.toString());
@@ -129,22 +141,43 @@ record QuestBook(ServerQuestFile file, TeamData team, UUID player) {
         out.put("progress", team.getProgress(task));
         out.put("count", task.getMaxProgress());
         if (task instanceof ItemTask items) {
-            var options = OPTIONS.computeIfAbsent(items, QuestBook::options);
-            if (!options.isEmpty()) out.put("item", options.getFirst());
-            if (options.size() > 1) out.put("options", options);
+            if (!acceptsSeveral(items)) out.put("item", item(items).toString());
+            else out.put("any", true);
+            if (examples && acceptsSeveral(items) && !examples(items).isEmpty()) {
+                out.put("item", examples(items).getFirst());
+                out.put("options", examples(items));
+            }
             out.put("consumes", task.consumesResources());
         }
         return out;
     }
 
-    /** The items a task accepts. Can be several, such as any kind of log. */
-    private static List<String> options(ItemTask task) {
-        var options = new LinkedHashSet<String>();
-        for (var stack : task.getValidDisplayItems()) {
-            if (!stack.isEmpty()) options.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-            if (options.size() >= MOST_OPTIONS) break;
-        }
-        return List.copyOf(options);
+    /** Whether a task accepts a whole kind of item, such as any log, rather than one item. */
+    static boolean acceptsSeveral(ItemTask task) {
+        return ItemMatchingSystem.INSTANCE.isItemFilter(task.getItemStack());
+    }
+
+    static ResourceLocation item(ItemTask task) {
+        return BuiltInRegistries.ITEM.getKey(task.getItemStack().getItem());
+    }
+
+    /** Examples of what a task accepts. This can mean checking every item in the game, so only do it for one quest at a time. */
+    private static List<String> examples(ItemTask task) {
+        return EXAMPLES.computeIfAbsent(task, items -> {
+            var found = new LinkedHashSet<String>();
+            // FTB's own list, getValidDisplayItems, needs the creative menu, which a dedicated server doesn't have.
+            for (var item : BuiltInRegistries.ITEM) {
+                if (item != Items.AIR && accepts(items, item.getDefaultInstance())) found.add(BuiltInRegistries.ITEM.getKey(item).toString());
+                if (found.size() >= MOST_EXAMPLES) break;
+            }
+            return List.copyOf(found);
+        });
+    }
+
+    /** Whether a task accepts a stack. Remembers the answer for ordinary items, which get asked about over and over. */
+    static boolean accepts(ItemTask task, ItemStack stack) {
+        if (!stack.getComponentsPatch().isEmpty()) return task.test(stack);
+        return ACCEPTS.computeIfAbsent(task, t -> new IdentityHashMap<>()).computeIfAbsent(stack.getItem(), item -> task.test(stack));
     }
 
     Map<String, Object> chapter(Chapter chapter) {

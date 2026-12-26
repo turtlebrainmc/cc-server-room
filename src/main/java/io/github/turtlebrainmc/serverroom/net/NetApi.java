@@ -11,7 +11,9 @@ import dan200.computercraft.api.turtle.ITurtleAccess;
 import dan200.computercraft.api.turtle.TurtleSide;
 import io.github.turtlebrainmc.serverroom.Config;
 import io.github.turtlebrainmc.serverroom.upgrade.WifiCards;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 
@@ -28,6 +30,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** The {@code net} commands every computer and turtle gets. One of these exists per running computer. */
 public final class NetApi implements ILuaAPI {
     private static final int MAX_DEPTH = 16;
+    private static final int MAX_CHAT = 256;
 
     private final IComputerSystem computer;
     private final AtomicInteger nextTimer = new AtomicInteger();
@@ -292,6 +295,21 @@ public final class NetApi implements ILuaAPI {
             out.put("devices", link.network.devices().stream().filter(Network.Device::online).count());
         }
         return out;
+    }
+
+    /** net.chat(message): true once the network's owner sees it in chat, under this computer's name, or nil and why not. */
+    @LuaFunction(mainThread = true)
+    public final Object[] chat(String message) throws LuaException {
+        var text = message.replace("\u00a7", "").replace('\n', ' ').trim();
+        if (text.isEmpty() || text.length() > MAX_CHAT) throw new LuaException("a chat message needs 1 to " + MAX_CHAT + " characters");
+        var access = fullAccess("chat");
+        if (access.problem != null) return fail(access.problem);
+        var player = Delivery.owner(level().getServer(), access.network);
+        if (player == null) return fail("the network's owner is not online");
+        if (isTooFast()) return fail("sending too fast");
+        player.sendSystemMessage(Component.empty()
+            .append(Component.literal("<" + link().self.name() + "> ").withStyle(ChatFormatting.AQUA)).append(text));
+        return new Object[]{ true };
     }
 
     /** net.signal(): WiFi strength from 1 to 100, or nil and why there is none. */

@@ -76,6 +76,10 @@ public final class NetworkManager {
         RUNNING.clear();
     }
 
+    ServerLevel level() {
+        return level;
+    }
+
     long time() {
         return level.getGameTime();
     }
@@ -236,6 +240,14 @@ public final class NetworkManager {
             if (best == null || option.signal > best.signal) best = option;
         }
         return best;
+    }
+
+    /** Whether a spot is inside a network's WiFi. */
+    boolean covers(Network network, BlockPos spot) {
+        for (var point : network.accessPoints) {
+            if (network.serves(point) && level.isLoaded(point) && signal(point, spot) > 0) return true;
+        }
+        return false;
     }
 
     /** From 100 beside the access point down to 1 at the edge of its range, or 0 when out of reach. */

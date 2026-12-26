@@ -5,6 +5,9 @@ import io.github.turtlebrainmc.serverroom.quests.QuestsModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -40,12 +43,43 @@ public class PackBookTests {
             end
             out("read", seen, "bad", bad, "leftover", codes)
             local q = quests.get("Welcome to All The Mods 10!") out(q and q.description:gsub("\\n", "/"):sub(1, 200))
+            local g = timed("get filter", quests.get, "Welcome to Getting Started!") local t = g.tasks[1] out("filter", t.title, t.item, t.options and #t.options, t.any)
             """);
-        h.succeedWhen(() -> {
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(NetworkTests.output(h, a).contains("END"), "not finished")).thenExecute(() -> {
             var got = NetworkTests.output(h, a);
-            h.assertTrue(got.contains("END"), "not finished");
             got.forEach(line -> ServerRoom.LOG.info("book: {}", line));
             h.assertTrue(got.stream().noneMatch(l -> l.startsWith("BAD") || l.startsWith("ERROR")), "could not read a quest");
-        });
+        }).thenSucceed();
+    }
+
+    /** Fills storage with ordinary items, then lets questbuddy loose on the real book for a while. */
+    @GameTest(template = "empty", timeoutTicks = 4000)
+    public static void questbuddyOnPackBook(GameTestHelper h) {
+        var me = TestPlayers.player(h);
+        Ae2Tests.build(h, me.getUUID());
+        h.setBlock(new BlockPos(1, 2, 1), QuestsModule.READER.get());
+        var ids = new int[1];
+        h.startSequence().thenIdle(40).thenExecute(() -> {
+            for (var item : new Item[]{ Items.OAK_LOG, Items.OAK_PLANKS, Items.COBBLESTONE, Items.STICK, Items.CRAFTING_TABLE, Items.FURNACE,
+                Items.CHEST, Items.IRON_INGOT, Items.GOLD_INGOT, Items.COPPER_INGOT, Items.COAL, Items.REDSTONE, Items.DIAMOND, Items.WHEAT,
+                Items.BREAD, Items.BUCKET, Items.GLASS, Items.LAPIS_LAZULI, Items.QUARTZ, Items.OBSIDIAN, Items.TORCH, Items.WHITE_WOOL }) {
+                Ae2Tests.store(h, new ItemStack(item, 64));
+            }
+            ids[0] = NetworkTests.computer(h, new BlockPos(0, 1, 1), "Turtle Brain", """
+                sleep(2)
+                for i = 1, 4 do local t = os.epoch("utc") local r, why = quests.ready(100) out("ready", r and #r or why, (os.epoch("utc") - t) .. " ms") end
+                for i, q in ipairs(quests.ready(12)) do local t = q.tasks[1] out(q.title, q.chapter, t.title, t.item, t.any) end
+                local n = 0
+                parallel.waitForAny(function() shell.run("questbuddy") end, function() sleep(60) end, function()
+                  while true do local _, text, kind, title = os.pullEvent("questbuddy_say") out(kind, title, text) end
+                end)
+                """);
+        }).thenWaitUntil(() -> h.assertTrue(NetworkTests.output(h, ids[0]).contains("END"), "not finished"))
+        .thenExecute(() -> {
+            var got = NetworkTests.output(h, ids[0]);
+            got.forEach(line -> ServerRoom.LOG.info("buddy: {}", line));
+            h.assertTrue(got.stream().anyMatch(l -> l.startsWith("done|")), "no quest was finished");
+            h.getLevel().getServer().getPlayerList().remove(me);
+        }).thenSucceed();
     }
 }

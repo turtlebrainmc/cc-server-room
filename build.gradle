@@ -82,11 +82,11 @@ configurations {
 if (project.hasProperty('mekanismJar')) dependencies { gametestRuntimeOnly files(mekanismJar); gametestCompileOnly files(mekanismJar) }
 else sourceSets.gametest.java.exclude '**/MekanismTests.java'
 if (project.hasProperty('questBook')) {
-    sourceSets.gametest.java.exclude '**/QuestTests.java'
-    if (project.hasProperty('questBookMod')) dependencies { gametestRuntimeOnly files(questBookMod) }
+    sourceSets.gametest.java.exclude '**/QuestTests.java', '**/DeliveryTests.java'
+    if (project.hasProperty('questBookMod')) dependencies { gametestRuntimeOnly files(questBookMod.split(',')) }
 } else sourceSets.gametest.java.exclude '**/PackBookTests.java'
-if (project.hasProperty('noQuests')) sourceSets.gametest.java.exclude '**/QuestTests.java'
-if (project.hasProperty('noAe2')) sourceSets.gametest.java.exclude '**/Ae2Tests.java'
+if (project.hasProperty('noQuests')) sourceSets.gametest.java.exclude '**/QuestTests.java', '**/DeliveryTests.java'
+if (project.hasProperty('noAe2')) sourceSets.gametest.java.exclude '**/Ae2Tests.java', '**/DeliveryTests.java'
 
 processResources {
     inputs.property 'version', version

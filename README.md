@@ -2,13 +2,13 @@
 
 Real networking for ComputerCraft. Connect computers and turtles with routers, switches, Ethernet cable and WiFi, then talk by name with one line of Lua.
 
-**Early development.** Version 0.5.0 has wired networks, WiFi, AE2 storage access, power over Ethernet and a quest book reader.
+**Early development.** Version 0.6.0 has wired networks, WiFi, AE2 storage access, power over Ethernet, a quest book reader and quest deliveries.
 
 Needs Minecraft 1.21.1, NeoForge 21.1 or newer, and CC: Tweaked 1.113.1 or newer. Applied Energistics 2 and FTB Quests are optional. They add the AE2 gateway and the quest reader. Install it on both the server and every player's game.
 
 ## Download
 
-[Download cc-server-room-1.21.1-0.5.0.jar](https://github.com/turtlebrainmc/cc-server-room/raw/main/downloads/cc-server-room-1.21.1-0.5.0.jar) and put it in your `mods` folder. This is an early test version, so back up any world you care about.
+[Download cc-server-room-1.21.1-0.6.0.jar](https://github.com/turtlebrainmc/cc-server-room/raw/main/downloads/cc-server-room-1.21.1-0.6.0.jar) and put it in your `mods` folder. This is an early test version, so back up any world you care about.
 
 ## Build a network
 
@@ -59,7 +59,26 @@ The plug passes power to the machine behind it. Its ring is green when it works,
 1. Place a **quest reader** touching your Ethernet cable, switch or router. It uses one port.
 2. That's all. It reads the FTB Quests book of whoever placed the router, and their team.
 
-Computers can see what's next, what each quest needs and what's finished. It only reads. Quests still complete the normal way, so for most item quests a player has to pick the items up.
+Computers can see what's next, what each quest needs and what's finished. Quests still complete the normal way, so for most item quests you have to pick the items up. Quest buddy can bring them to you.
+
+## Get quest items dropped on you
+
+With a quest reader and an AE2 gateway on the same network, run this on any computer in it:
+
+```
+questbuddy
+```
+
+It looks for quests your storage already has all the items for, drops the items on your head, and says something in chat when the quest finishes. Then it moves on to the next one.
+
+- It delivers to whoever placed the router. You have to be in WiFi range, or within 16 blocks of the gateway, with room in your pack.
+- Items come out of your AE2 storage. Nothing is made from thin air, and you keep the items afterwards.
+- A well-stocked system can finish a lot of quests in a row. Hold Ctrl+T to stop it.
+- Quests that take the items from you still need you to hand them in from the quest book. Tasks that only count items you craft are skipped.
+- Add your own jokes to `quips.txt` (quest finished) and `drops.txt` (delivery), one per line. `%s` becomes the quest's name.
+- To start it with the computer, put `shell.run("questbuddy")` in `startup.lua`.
+
+Other programs on the same computer can listen for its `questbuddy_say` event: the text, then `drop` or `done`, then the quest's name.
 
 ## Lua commands
 
@@ -76,6 +95,7 @@ A computer's name is its label (`label set chopper`). Without one it is `compute
 | `net.signal()` | WiFi strength from 1 to 100 |
 | `net.scan()` | networks in range as `{ name, signal, locked }`, strongest first |
 | `net.join(network, [password])` | `true` |
+| `net.chat(message)` | `true`; shows up to 256 characters in the network owner's chat. Not for WiFi guests |
 | `net.setPassword([password])` | `true`; leave the password out to clear it |
 
 With an AE2 gateway on the network, every computer on it also gets these:
@@ -86,6 +106,7 @@ With an AE2 gateway on the network, every computer on it also gets these:
 | `ae.list([search])` | a list of `{ name, label, count, type, craftable }`, most first |
 | `ae.export(item, [count], [side])` | how many moved out of storage, and a reason if fewer than asked |
 | `ae.import([item], [count], [side])` | how many moved into storage; with no item it takes everything |
+| `ae.drop(item, [count])` | how many it dropped on the network's owner, who must be nearby |
 | `ae.craft(item, [count])` | `true` once AE2 starts the job |
 | `ae.crafting(item)` | how many are on order, 0 when done |
 | `ae.status()` | a table: `online`, `problem`, `types`, `power`, `maxPower`, `powerUse`, `cpus`, `freeCpus` |
@@ -119,11 +140,13 @@ A quest reader adds these. WiFi guests can't use them:
 | `quests.next([limit], [chapter])` | quests to work on now with their tasks, and how many there are in all |
 | `quests.get(title or id)` | everything about one quest: tasks, description, what it still needs, rewards |
 | `quests.find(text)` | quests with this in the title, and how many there are in all |
+| `quests.ready([limit])` | open quests that storage has every item for. Needs an AE2 gateway |
+| `quests.deliver(title or id)` | drops the items a quest still needs on the network's owner. Needs an AE2 gateway |
 | `quests.chapters()` | a list of `{ title, id, done, total, open, progress }` |
 | `quests.rewards()` | finished quests with rewards waiting |
 | `quests.status()` | a table: `online`, `problem`, `done`, `total`, `progress` |
 
-Each quest has `title`, `id`, `chapter`, `done`, `open`, `optional`, `progress` and `reward`. Each task has `type`, `title`, `done`, `progress` and `count`, and item tasks add `item`, `options` and `consumes`. When a quest is finished, every computer on the network gets a `quest_done` event with its title and id.
+Each quest has `title`, `id`, `chapter`, `done`, `open`, `optional`, `progress` and `reward`. Each task has `type`, `title`, `done`, `progress` and `count`, and item tasks add `item` and `consumes`. A task that takes a whole kind of item, like any log, has `any` in place of `item`, and `quests.get` adds examples of what counts as `item` and `options`. When a quest is finished, every computer on the network gets a `quest_done` event with its title and id.
 
 This lists what is missing for the next quests, using AE2 storage:
 
@@ -154,6 +177,7 @@ Like all ComputerCraft events, messages that arrive during `sleep` are lost. Use
 
 ## Changes
 
+- **0.6.0:** Quest deliveries: the `questbuddy` program, `quests.ready`, `quests.deliver`, `ae.drop` and `net.chat`. Fixed quests that take any of several items, which could stop the quest commands with an error on a server.
 - **0.5.0:** Quest reader and the `quests` commands. Smart plugs work as redstone levers on anything that takes no power, even without PoE.
 - **0.4.0:** PoE switch, smart plug and the `plug` commands. Turtles recharge on a PoE switch. Fixed `ae.count` giving an old number right after moving items.
 - **0.3.0:** AE2 gateway and the `ae` commands. Turtles fall back to WiFi when a switch they touch is full.
@@ -167,6 +191,6 @@ Like all ComputerCraft events, messages that arrive during `sleep` are lost. Use
 
 ## Building
 
-`gradle build` makes the mod file in `build/libs`. `gradle runGameTestServer` runs the tests with real ComputerCraft computers and a real ME network. Add `-PnoAe2` or `-PnoQuests` to test without those mods. `-PquestBook=/path/to/config/ftbquests/quests` reads a real modpack's book. Use `-PmekanismJar=/path/to/Mekanism.jar` to run a real Mekanism smelter from a plug. `python3 tools/make_assets.py` redraws the art and rewrites the recipes.
+`gradle build` makes the mod file in `build/libs`. `gradle runGameTestServer` runs the tests with real ComputerCraft computers and a real ME network. Add `-PnoAe2` or `-PnoQuests` to test without those mods. `-PquestBook=/path/to/config/ftbquests/quests` reads a real modpack's book, and `-PquestBookMod=/path/to/a.jar,/path/to/b.jar` adds mods it needs. Use `-PmekanismJar=/path/to/Mekanism.jar` to run a real Mekanism smelter from a plug. `python3 tools/make_assets.py` redraws the art and rewrites the recipes.
 
 Written with help from Claude. MIT license.

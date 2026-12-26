@@ -5,6 +5,7 @@ import io.github.turtlebrainmc.serverroom.block.RouterBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -95,6 +96,10 @@ public final class Network {
             given += fuel;
         }
         return given;
+    }
+
+    ServerLevel level() {
+        return manager.level();
     }
 
     /** The player who owns the network, or null when nobody does. */
